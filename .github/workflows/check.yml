@@ -10,11 +10,23 @@ jobs:
       - name: Install Coq 8.18 from Ubuntu's archive
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends coq
       - run: coqc --version
-      - name: Cosmo.v (about a minute)
-        run: coqc Cosmo.v
-      - name: More.v
-        run: coqc -Q . "" More.v
-      - name: Every.v (about forty seconds)
-        run: coqc -Q . "" Every.v
-      - name: Check the three compiled files again with coqchk (about ten minutes)
-        run: coqchk -silent -o -Q . "" -norec Cosmo More Every
+      - name: Cosmo.v (about a minute); must report no axioms once
+        shell: bash
+        run: |
+          coqc Cosmo.v 2>&1 | tee cosmo.log
+          test "$(grep -c 'Closed under the global context' cosmo.log)" = 1
+      - name: More.v; must report no axioms twice
+        shell: bash
+        run: |
+          coqc -Q . "" More.v 2>&1 | tee more.log
+          test "$(grep -c 'Closed under the global context' more.log)" = 2
+      - name: Every.v (about forty seconds); must report no axioms three times
+        shell: bash
+        run: |
+          coqc -Q . "" Every.v 2>&1 | tee every.log
+          test "$(grep -c 'Closed under the global context' every.log)" = 3
+      - name: Check the three compiled files again with coqchk (about ten minutes); must list no axioms
+        shell: bash
+        run: |
+          coqchk -silent -o -Q . "" -norec Cosmo More Every 2>&1 | tee chk.log
+          grep -q 'Axioms: <none>' chk.log
