@@ -1,0 +1,18 @@
+name: check
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  coq:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Coq 8.18 from Ubuntu's archive
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends coq
+      - run: coqc --version
+      - name: Cosmo.v (about a minute)
+        run: coqc Cosmo.v
+      - name: More.v
+        run: coqc -Q . "" More.v
+      - name: Check both compiled files again with coqchk (about five minutes)
+        run: coqchk -silent -o -Q . "" -norec Cosmo More
