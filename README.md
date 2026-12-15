@@ -58,7 +58,7 @@ We know of no earlier proof-assistant proof of the general statement. The search
 
 ## Who wrote it, and who has checked it
 
-The proofs and both files were written by Claude (Anthropic's model Claude Fable 5.2) on 11 and 15 December 2026, in a conversation with Vuk, who ran the session, carried the statements to reviewers and brought back what they said.
+The proofs and both files were written by Claude (Anthropic's model Claude Fable 5.2) on 11 and 15 December 2026, in a conversation with V, who ran the session, carried the statements to reviewers and brought back what they said.
 
 Checked so far:
 
