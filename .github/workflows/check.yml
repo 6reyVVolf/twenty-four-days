@@ -14,5 +14,7 @@ jobs:
         run: coqc Cosmo.v
       - name: More.v
         run: coqc -Q . "" More.v
-      - name: Check both compiled files again with coqchk (about five minutes)
-        run: coqchk -silent -o -Q . "" -norec Cosmo More
+      - name: Every.v (about forty seconds)
+        run: coqc -Q . "" Every.v
+      - name: Check the three compiled files again with coqchk (about ten minutes)
+        run: coqchk -silent -o -Q . "" -norec Cosmo More Every
