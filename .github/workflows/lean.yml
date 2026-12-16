@@ -1,0 +1,35 @@
+name: lean
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Lean 4.37.0 from its release page (the version that lean/lean-toolchain names)
+        run: |
+          grep -q 'v4.37.0' lean/lean-toolchain
+          sudo apt-get update -qq && sudo apt-get install -y -qq zstd
+          curl -sSfL -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.37.0/lean-4.37.0-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.37.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Lean's version
+        run: lean --version && lake --version
+      - name: Build. Lean's kernel checks every entry of the tables, and the root file fails the build unless each theorem rests on the three standard axioms only
+        working-directory: lean
+        run: lake build
+      - name: No sorry and no native_decide in the sources
+        working-directory: lean
+        shell: bash
+        run: |
+          ! grep -rnE '\bsorry\b|native_decide|ofReduceBool|implemented_by|extern' --include='*.lean' LookAndSay
+      - name: The tables are what the program writes
+        working-directory: lean
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/regen" && python3 tools/tables.py "$RUNNER_TEMP/regen"
+          for f in Tables CheckA CheckB CheckC CheckD CheckS CheckG CheckAll; do cmp "$RUNNER_TEMP/regen/$f.lean" LookAndSay/$f.lean; done
+      - name: Replay every declaration through the kernel again (about five minutes)
+        working-directory: lean
+        run: lake env leanchecker LookAndSay
