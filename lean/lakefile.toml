@@ -1,0 +1,6 @@
+name = "LookAndSay"
+version = "0.1.0"
+defaultTargets = ["LookAndSay"]
+
+[[lean_lib]]
+name = "LookAndSay"
