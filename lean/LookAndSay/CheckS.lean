@@ -1,7 +1,7 @@
 /-
 CheckS.lean: the search from the two empty machines, which is far longer than from
 any other state. Lean's kernel checks it one first step at a time, to keep each
-check small. Written by tools/emit.py.
+check small. Written by tools/tables.py.
 -/
 import LookAndSay.CheckDefs
 

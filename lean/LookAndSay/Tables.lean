@@ -1,7 +1,7 @@
 /-
 Tables.lean: the two tables of the search, as numbers.
 
-This file is written by a program (tools/search.py and tools/emit.py). Nothing in
+This file is written by a program (tools/tables.py). Nothing in
 it is proved and nothing is assumed of it: the Check files decode each number and
 have Lean's kernel check what it stands for.
 

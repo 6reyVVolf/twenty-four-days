@@ -1,6 +1,6 @@
 # Twenty-Four Days
 
-Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked in Coq.
+Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked in Coq, and proved again in Lean 4 in the folder [`lean`](lean), which has a README of its own.
 
 ## What is proved
 
@@ -77,13 +77,22 @@ That each element is an atom is checked directly: cut each of the 92, and the tw
 
 The theorem is Conway's (1986). His proof with Richard Parker, and Mike Guy's proof of the 24, were lost. Later proofs: Ekhad and Zeilberger (1997, by computer, with 29 days; arXiv:math/9808077); Litherland (2003, by computer, with 24); Watkins (2006, by Haskell programs); Lairez and Storozhenko (2024, by automata; arXiv:2409.20341, Amer. Math. Monthly 132(9), 2025).
 
-In a proof assistant we know of one earlier development: Charles C. Norton, `conway.v` (December 2025, github.com/CharlesCNorton/conway-verified). It has the rule on four symbols, the 92 elements and their decay a day on, the lemma that no digit comes four times running after a day (for every word), the elements unsplit to a depth of ten days, and single elements followed for up to 18 days. Its own last section lists what it lacks, the general convergence theorem first, and three of its lemmas are admitted. So the decay table and the one-day lemma were formalized before these files. What these files add is the theorem for every string, the splitting for ever, the bound of 24 with a proof that it is the least, the exact domain of the 92, and that the elements are atoms.
+In a proof assistant we know of four earlier developments. The last of them proves the general theorem, and it came before these files.
 
-We know of no earlier proof-assistant proof of the general statement. The search was small, and we would be glad to be corrected. Lean's mathlib keeps a list of a hundred theorems to formalize (issue 6091, "My 100 theorems"); this theorem and Conway's constant are on it, and a copy of that page from September 2026 shows the entry unmarked.
+- Cody Roux, `look_and_say.v` (Coq, January 2021, github.com/codyroux/look-and-say): in the sequence that starts from 1, no number above 3 ever appears.
+- Weiyi Wang, `LookAndSay` (Lean 4 with Mathlib, July and August 2025, github.com/wwylele/LookAndSay): the rule, the 92 elements with their decay a day on, and parts of the splitting theory.
+- Charles C. Norton, `conway.v` (Coq, December 2025, github.com/CharlesCNorton/conway-verified). It has the rule on four symbols, the 92 elements and their decay a day on, the lemma that no digit comes four times running after a day (for every word), the elements unsplit to a depth of ten days, and single elements followed for up to 18 days. Its own last section lists what it lacks, the general convergence theorem first, and three of its lemmas are admitted.
+- `conway-cosmological-lean-proof` (Lean 4.27 with Mathlib, github.com/MarcPotempa/conway-cosmological-lean-proof; its five commits are dated 13 December 2026). It proves the theorem for every finite list of natural numbers, with the bound of 24 days, and that 23 days will not do for 333222112. Its README says that it was produced by Claude Fable 5 (model ID claude-fable-5-2), the model that wrote the files here, and commissioned by Marc Potempa. Its method is another one: an automaton for each of the 24 days, after Lairez and Storozhenko, where these files run one search over a machine of seven levels.
+
+So the general theorem had been proved in a proof assistant, in Lean, before `Every.v` was written (15 December 2026) and before anything in this repository was public (its first commit is of that day). We learned of that proof on 17 December, from a reviewer, and we claim no priority. The two were made apart: nothing here was taken from it, and its README does not name this repository. Where they can be compared they agree. Its 92 elements and its two transuranic families are the same strings as `elems`, `Pu` and `Np` (compared by a script). Its rule reads a string from the right and ours from the left, and they are one function (`lean/review/Bridge.lean` proves it). Its main theorem, `cosmological_forever`, is then the statement of `every_string`. We have read its statements and have not built it.
+
+What stands here and, as far as we have read, not there: the theorem in Coq, on no axioms, and in Lean with no library; that 23 days on the string 333222112 cannot even be written as common elements laid end to end (`witness_23`; the day-23 theorem there excludes the ways of writing it that split); the exact domain of the 92 (`exactly`); and that the elements are atoms (`element_atom`). What stands there and not here: its statements in a file of their own, made for an independent comparison tool, and a description of the proof for human readers.
+
+Lean's mathlib keeps a list of a hundred theorems to formalize (issue 6091, "My 100 theorems"); this theorem and Conway's constant are on it, and a copy of that page from September 2026 shows the entry unmarked. As worded there, the first part asks for strings that use only the digits 1 to 3. That is not enough: 1111 is such a string, a day on it is 41, and the 4 never goes. `exactly` gives the condition that is right. The second part, Conway's constant, is in neither proof.
 
 ## Who wrote it, and who has checked it
 
-The proofs and the three files were written by Claude (Anthropic's model Claude Fable 5.2) between 11 and 15 December 2026, in two conversations with V, who ran the sessions, carried the statements to reviewers and brought back what they said.
+The proofs and the three files were written by Claude (Anthropic's model Claude Fable 5.2) between 11 and 15 December 2026, in two conversations with V, who ran the sessions, carried the statements to reviewers and brought back what they said. The Lean files in `lean/` were written by the same model on 15 and 16 December, from these Coq files; `lean/README.md` says how they were checked and who has read them.
 
 Checked so far:
 
@@ -93,5 +102,6 @@ Checked so far:
 - A separate C program put all 73,587 admissible strings of one to ten digits through 26 days: all are compounds by day 24, and six not before.
 - A separate Python program, with a different test for splits, found the first day on which a string is all elements, for every string of 1 to 9 digits from 1 to 4 (349,524 strings), every string of 1 to 7 digits from 0 to 5 (335,922), and 3,000 random strings with long runs and large numbers. None needs more than 24 days. Of those up to nine digits, three need 24: 333222112, 333222113 and 333222114.
 - One reviewer wrote a program of its own for the elements, their decay, the day-23 string and 3,906 short seeds. It was run again in the session and prints what the reviewer reported.
+- On 17 December two AI reviewers (Gemini and ChatGPT again), each alone, read the Lean definitions and the six Lean statements against these Coq files, and found no difference of meaning and nothing to change in a definition or a statement. One of them built the Lean project from a clean copy. What they did find, the earlier Lean proof above among it, is in `lean/README.md` under "Who has read it".
 
 Outside those sessions: this repository's workflow (`.github/workflows/check.yml`) runs the four commands above on GitHub's machines whenever the files change, and the Actions tab shows whether they succeeded. No person has yet read the proofs.
