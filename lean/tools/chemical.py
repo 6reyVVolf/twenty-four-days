@@ -12,11 +12,14 @@ species, the decay table and the 666 day-nine strings out of the Lean files and 
 1. how many days each single species needs before it holds all 92 at once;
 2. the same for each of the 666 strings alone, which is why one piece is not enough;
 3. the search of ChemWalk.lean, written again: from both empty machines every seed the
-   grammar allows ends with all 92 within 27 days of day 24, and 26 days would not do;
+   grammar allows ends with all 92 within 27 days of day 24, each branch that stops
+   early hands over to a state that is in the first search's table, and 26 days would
+   not do;
 4. real strings, followed digit by digit: 22333222112 has no arsenic on day 50, not
    even as a run of digits, and has all 92 on day 51; 221 lacks one element on day 49;
 5. every seed of 1 to L digits from 1 to 4 (L is 8 unless given; 11 takes a quarter of
-   an hour): the latest first day on which a seed holds all 92.
+   an hour): the latest first day on which a seed holds all 92 and, for L up to 11,
+   which seeds need 50 days or 51. The seed 22 never holds them and is counted apart.
 
 Parts 1, 2 and 5 cut strings into elements with a test of their own: a table of the
 first digits each species can ever show. Part 3 uses the split test of the proof.
@@ -145,7 +148,7 @@ for w in words:
 alone = {w: 15 + first_full(mask15[w]) for w in words if w != (2, 2)}
 need(min(alone.values()) == 33 and max(alone.values()) == 45, 'day-nine strings alone need 33 to 45 days')
 need(sum(1 for v in alone.values() if v > 42) == 29, '29 strings that need more than 42 days alone')
-print('2. Alone, a day-nine string holds all 92 after 33 to 45 days; 29 of the 665 need more '
+print('2. Alone, a day-nine string holds all 92 after 33 to 45 days; 29 of the 665 that are not 22 need more '
       'than 42, so no count of single pieces gives day 51.')
 
 # ------------------------------------------------------------ 3. the search, written again
@@ -189,14 +192,24 @@ def flushA(sts, inp):
 def okc(p, c): return c in (1, 2) or (c == 3 and p == 1)
 def nxt(p, c): return 1 - p if c % 2 == 1 else p
 RUNS = [(c, d) for c in (1, 2, 3) for d in (1, 2, 3)]
+states = {n for b in re.findall(r'def tc\d+ : List Nat := (\[[^\]]+\])', src('Tables'))
+          for n in ast.literal_eval(b)}
+need(len(states) == 1442, '1,442 states in the table of the first search')
+def encs(sts, left):
+    """a state as the table stores it: its digits in base 8 after a leading 1 (Search.lean)"""
+    n = 1
+    for x in [x for st in sts for x in st] + list(left):
+        n = n * 8 + x
+    return n
 
 def search(K):
-    """per empty machine: (runs deep, nodes, ends of seeds that lack an element K days after day 24)"""
+    """per empty machine: (runs deep, nodes, ends of seeds that lack an element K days after
+    day 24, hand-overs to the first search)"""
     cov = {w: reduce(lambda a, i: a | reach[K][i], [i for i in range(94) if mask15[w] >> i & 1], 0) & COMMON
            for w in words}
     result = []
     for p0 in (1, 0):
-        stat = {'nodes': 0, 'bad': 0}
+        stat = {'nodes': 0, 'bad': 0, 'over': 0}
         def walk(fresh, m, p, dp, lv, buf):
             stat['nodes'] += 1
             deepest = 0
@@ -220,16 +233,21 @@ def search(K):
                         mm = reduce(lambda a, w: a | cov[w], ps, m)
                         if mm != COMMON:
                             deepest = max(deepest, 1 + walk(False, mm, nxt(p, c), d, lv2, left))
+                        else:           # all 92 are covered: the first search answers for the rest
+                            need(encs([(nxt(p, c), d)] + lv2, left) in states,
+                                 'a hand-over to a state that is not in the table')
+                            stat['over'] += 1
             return deepest
         deep = walk(True, 0, p0, 0, [(0, 0)] * 7, [])
-        result.append((deep, stat['nodes'], stat['bad']))
+        result.append((deep, stat['nodes'], stat['bad'], stat['over']))
     return result
 
 r27, r26 = search(27), search(26)
-need(r27 == [(13, 585, 0), (9, 440, 0)], 'the search with 27 days: %r' % (r27,))
-need(r26[0][2] > 0 and r26[1][2] > 0, 'the search with 26 days should fail')
+need(r27 == [(13, 585, 0, 2219), (9, 440, 0, 1655)], 'the search with 27 days: %r' % (r27,))
+need((r26[0][2], r26[1][2]) == (6, 2), 'the search with 26 days should fail at 6 ends and 2: %r' % (r26,))
 print('3. The search of ChemWalk.lean, written again: 585 and 440 nodes from the two empty machines, '
-      '13 and 9 runs deep, and every seed ends with all 92. With 26 days in place of 27 it fails '
+      '13 and 9 runs deep, and every seed ends with all 92; its 2,219 and 1,655 hand-overs are all to '
+      'states in the table of the first search. With 26 days in place of 27 it fails '
       '(%d and %d ends), so this search cannot give day 50.' % (r26[0][2], r26[1][2]))
 
 # ------------------------------------------------------------ 4. real strings
@@ -244,7 +262,7 @@ slow = (2, 2, 3, 3, 3, 2, 2, 2, 1, 1, 2)
 d = follow(slow, (9, 49, 50, 51))
 arsenic = ''.join(map(str, species[AS]))
 text = {n: ''.join(map(str, d[n])) for n in d}
-need(len(d[50]) == 940264 and len(d[51]) == 1225348, 'lengths on days 50 and 51')
+need(len(d[49]) == 721002 and len(d[50]) == 940264 and len(d[51]) == 1225348, 'lengths on days 49, 50 and 51')
 need(arsenic not in text[50], 'arsenic on day 50')
 got = {n: split(d[n]) for n in (49, 50, 51)}
 need([i for i in range(92) if i not in set(got[49])] == [SE], 'day 49 lacks selenium only')
@@ -310,11 +328,20 @@ for n in range(1, L + 1):
         dist[f] += 1
         if f is not None and f >= 50:
             latest.append((f, ''.join(map(str, u))))
-need(dist[None] == 1, 'only 22 never holds them')
+need(dist[None] == (1 if L >= 2 else 0), 'only 22 never holds them')
 top = max(f for f in dist if f is not None)
-need(top == (51 if L >= 11 else 50), 'the latest first day for seeds of up to %d digits' % L)
+need(top == {1: 44, 2: 45}.get(L, 51 if L >= 11 else 50), 'the latest first day for seeds of up to %d digits' % L)
+LATE = [(50, '221'), (50, '22122'), (50, '2233322112'), (50, '2233322113'), (50, '2233322114'),
+        (51, '22333222112'), (51, '22333222113'), (51, '22333222114')]
+if L <= 11:
+    need(sorted(latest) == [x for x in LATE if len(x[1]) <= L], 'the seeds that need 50 days or 51')
 need(first_day(slow) == 51, 'the slow string by this count')
-print('5. Seeds of 1 to %d digits from 1 to 4 (%d of them): the latest first day with all 92 is %d, for %s.'
-      % (L, sum(dist.values()), top, ', '.join(u for f, u in sorted(latest) if f == top)))
+if top >= 50:
+    at_top = [u for f, u in sorted(latest) if f == top]
+else:
+    at_top = [''.join(map(str, u)) for n in range(1, L + 1) for u in product((1, 2, 3, 4), repeat=n)
+              if first_day(u) == top]
+print('5. Seeds of 1 to %d digits from 1 to 4 (%d of them%s): the latest first day with all 92 is %d, for %s.'
+      % (L, sum(dist.values()), '; 22 never holds them and is set apart' if L >= 2 else '', top, ', '.join(at_top)))
 print('   Seeds by first day:', ', '.join('%d: %d' % kv for kv in sorted((k, v) for k, v in dist.items() if k)))
 print('All checks passed.')
