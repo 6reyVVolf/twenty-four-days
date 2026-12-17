@@ -49,6 +49,9 @@ jobs:
       - name: The reviewer's finite checks on the elements and on day 23 and day 24 of 333222112
         shell: bash
         run: python3 lean/review/check_witness.py .
+      - name: Checks from outside on the files about lengths (the decay table, real strings, the recurrence, the brackets)
+        working-directory: lean
+        run: python3 tools/lengths.py
       - name: Replay every declaration through the kernel again (about five minutes)
         working-directory: lean
         run: lake env leanchecker LookAndSay
