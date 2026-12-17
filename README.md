@@ -1,6 +1,6 @@
 # Twenty-Four Days
 
-Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked in Coq, and proved again in Lean 4 in the folder [`lean`](lean), which has a README of its own.
+Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked in Coq, and proved again in Lean 4 in the folder [`lean`](lean), which has a README of its own. The Lean folder also has how long every string is, day by day: Conway's polynomial and Conway's constant, without real numbers.
 
 ## What is proved
 
@@ -71,7 +71,7 @@ That each element is an atom is checked directly: cut each of the 92, and the tw
 ## What is not proved
 
 - That a compound splits in only one way.
-- Conway's two companion theorems: that every string but the empty one and 22 comes to hold all 92 elements, and that strings grow at the rate of Conway's constant.
+- Conway's two companion theorems, in these Coq files: that every string but the empty one and 22 comes to hold all 92 elements, and that strings grow at the rate of Conway's constant. The second is in the Lean folder since 17 December 2026, in a form without real numbers: from day 24 the amount by which a string grows each day obeys the recurrence of Conway's polynomial, and the factor by which it grows each day has a limit, the same for every string but the empty one and 22, held there between two numbers a hundred places long. See `lean/README.md`, "How long the strings are".
 
 ## Earlier work
 
