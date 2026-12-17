@@ -64,6 +64,9 @@ jobs:
       - name: Checks from outside on the files about lengths (the decay table, real strings, the recurrence, the brackets)
         working-directory: lean
         run: python3 tools/lengths.py
+      - name: Checks from outside on the files about which elements a string holds (the second search again, the slow string on days 49 to 51, every seed of up to eight digits)
+        working-directory: lean
+        run: python3 tools/chemical.py
       - name: Replay every declaration through the kernel again (about five minutes)
         working-directory: lean
         run: lake env leanchecker LookAndSay
