@@ -39,6 +39,18 @@ jobs:
           ! grep -qE 'error|warning|sorryAx|ofReduceBool|trustCompiler' <<< "$out"
           test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' <<< "$out")" = 14
           grep -q "'LookAndSay.witness_23' depends on axioms: \[propext\]" <<< "$out"
+      - name: The second review's further checks, as they came, on the files about lengths
+        working-directory: lean
+        shell: bash
+        run: |
+          out=$(lake env lean review/ReaderChecks.lean)
+          echo "$out"
+          ! grep -qE 'error|warning|sorryAx|ofReduceBool|trustCompiler' <<< "$out"
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' <<< "$out")" = 9
+          test "$(grep -c 'does not depend on any axioms' <<< "$out")" = 2
+      - name: That review's arithmetic, from outside (the polynomial, its one root above 1, the brackets, the day before each)
+        working-directory: lean
+        run: python3 review/check_review.py .
       - name: The rule of the earlier Lean proof is the rule of this one
         working-directory: lean
         shell: bash

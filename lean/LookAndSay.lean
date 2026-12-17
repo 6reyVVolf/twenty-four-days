@@ -74,26 +74,26 @@ defined in `LookAndSay/Lengths.lean` and `LookAndSay/Polynomial.lean`.
 /-- From day 24 on, the amount by which any string grows each day obeys the linear
 recurrence that Conway's polynomial writes down. -/
 example (u : List Nat) (n : Nat) (hn : 24 ≤ n) : comb conway (fun m => gain m u) n = 0 :=
-  length_recurrence u n hn
+  gain_recurrence u n hn
 
-/-- Conway's constant to twenty places: for every string but the empty one and 22, from
-day 412 on, each day's string is between 1.30357726903429639125 and
-1.30357726903429639126 times as long as the day before's. -/
+/-- Conway's constant to twenty places: for every string but the empty one and 22, and
+for every `n` from 412 on, the string on day `n + 1` is between 1.30357726903429639125
+and 1.30357726903429639126 times as long as the string on day `n`, both ends included. -/
 example (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 412 ≤ n) :
     130357726903429639125 * len n u ≤ 100000000000000000000 * len (n + 1) u ∧
     100000000000000000000 * len (n + 1) u ≤ 130357726903429639126 * len n u :=
   growth_20 u hu h22 n hn
 
-/-- The growth has a limit: to within any `1/k`, one fraction serves for every string
+/-- The growth has a limit: to within `1/k`, for any positive `k`, one fraction serves for every string
 but the empty one and 22, from some day on. -/
 example (k : Nat) : ∃ N Q P : Nat, 0 < Q ∧
     ∀ u : List Nat, u ≠ [] → u ≠ [2,2] → ∀ n, N ≤ n →
       P * len n u ≤ Q * len (n + 1) u ∧ k * (Q * len (n + 1) u) ≤ (k * P + Q) * len n u :=
   growth_limit k
 
-/-- info: 'LookAndSay.length_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'LookAndSay.gain_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms length_recurrence
+#print axioms gain_recurrence
 
 /-- info: 'LookAndSay.growth_bracket' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

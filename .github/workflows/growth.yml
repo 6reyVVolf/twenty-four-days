@@ -1,0 +1,49 @@
+name: growth
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  growth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Lean 4.37.0 from its release page (the version that ConwayGrowth/lean-toolchain names)
+        run: |
+          grep -q 'v4.37.0' ConwayGrowth/lean-toolchain
+          sudo apt-get update -qq && sudo apt-get install -y -qq zstd
+          curl -sSfL -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.37.0/lean-4.37.0-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.37.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Lean's version
+        run: lean --version && lake --version
+      - name: The reviewer's two files are as they came (the sums in its own record)
+        working-directory: ConwayGrowth
+        shell: bash
+        run: |
+          grep -E '^[0-9a-f]{64}  (ConwayGrowth|Audit)\.lean$' Verification.txt > "$RUNNER_TEMP/sums"
+          test "$(wc -l < "$RUNNER_TEMP/sums")" = 2
+          sha256sum -c "$RUNNER_TEMP/sums"
+      - name: No sorry, no native_decide and no axiom in them
+        working-directory: ConwayGrowth
+        shell: bash
+        run: |
+          ! grep -nE '\bsorry\b|native_decide|ofReduceBool|implemented_by|@\[extern|^\s*axiom\b' ConwayGrowth.lean Audit.lean
+      - name: mathlib and its dependencies at the manifest's revisions, with mathlib's cache of compiled files for the modules the proof imports
+        working-directory: ConwayGrowth
+        shell: bash
+        run: lake exe cache get $(awk '$1 == "import" && $2 ~ /^Mathlib\./ {print $2}' ConwayGrowth.lean)
+      - name: Build. Lean compiles the library in ../lean and then the proof. Eight guards in the proof fail the build if a result rests on more than the three standard axioms
+        working-directory: ConwayGrowth
+        run: lake build
+      - name: The theorem stated with the original day and conway, and the axioms of seven results, are what the reviewer's record says
+        working-directory: ConwayGrowth
+        shell: bash
+        run: |
+          out=$(lake env lean Audit.lean)
+          echo "$out"
+          ! grep -qE 'error|warning|sorryAx|ofReduceBool|trustCompiler' <<< "$out"
+          diff <(echo "$out") <(grep 'depends on axioms' Verification.txt)
+      - name: Replay the proof's own declarations through the kernel again
+        working-directory: ConwayGrowth
+        run: lake env leanchecker ConwayGrowth

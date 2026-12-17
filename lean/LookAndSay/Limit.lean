@@ -3,7 +3,7 @@ Limit.lean: the growth of every string has a limit.
 
 `Constant.lean` pins the factor by which a string grows to as many places as one
 checks. This file proves that it can be pinned to any precision whatever: for every
-`k` there are a day and a fraction `P/Q` such that from that day on every string but
+positive `k` there are a day and a fraction `P/Q` such that from that day on every string but
 the empty one and 22 grows, each day, by a factor between `P/Q` and `P/Q + 1/k`.
 That is what it means for the factor to converge, said in whole numbers.
 
@@ -469,10 +469,11 @@ theorem narrow (k : Nat) : k * factC ^ (k * factC) ≤ (factC + 1) ^ (k * factC)
   have h3 : k * factC ^ (k * factC) ≤ factC ^ (k * factC) * (1 + k) := by grind
   exact Nat.le_trans h3 h2
 
-/-- **The growth of every string has a limit.** For every `k` there are a day `N` and
+/-- **The growth of every string has a limit.** For every positive `k` there are a day `N` and
 a fraction `P/Q` such that, for every finite string of natural numbers but the empty
 one and 22, and every day `n` from `N` on, the string on day `n + 1` is at least `P/Q`
-times and at most `P/Q + 1/k` times as long as on day `n`. -/
+times and at most `P/Q + 1/k` times as long as on day `n`. (The type lets `k` be 0; then
+the second inequality says nothing.) -/
 theorem growth_limit (k : Nat) : ∃ N Q P : Nat, 0 < Q ∧
     ∀ u : List Nat, u ≠ [] → u ≠ [2,2] → ∀ n, N ≤ n →
       P * len n u ≤ Q * len (n + 1) u ∧ k * (Q * len (n + 1) u) ≤ (k * P + Q) * len n u := by

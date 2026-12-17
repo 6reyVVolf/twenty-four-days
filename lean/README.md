@@ -89,7 +89,7 @@ def comb : List Int → (Nat → Int) → Nat → Int
   | c :: cs, f, n => c * f n + comb cs f (n + 1)
 def gain (m : Nat) (s : List Nat) : Int := (len (m + 1) s : Int) - (len m s : Int)
 
-theorem length_recurrence (u : List Nat) (n : Nat) (hn : 24 ≤ n) :
+theorem gain_recurrence (u : List Nat) (n : Nat) (hn : 24 ≤ n) :
     comb conway (fun m => gain m u) n = 0
 
 -- LookAndSay/Constant.lean
@@ -105,14 +105,16 @@ theorem growth_limit (k : Nat) : ∃ N Q P : Nat, 0 < Q ∧
 
 In words:
 
-- `length_recurrence`: take any finite string of natural numbers and write g(m) for how much longer it is on day m + 1 than on day m. Then for every day n from 24 on, c₀·g(n) + c₁·g(n + 1) + ⋯ + c₇₁·g(n + 71) = 0, where c₀, ..., c₇₁ are the coefficients of Conway's polynomial of degree 71. So the polynomial sits in the growth of every string, exactly, from the same day 24. It is the gains that obey it and not the lengths: 22 is 2 long for ever, and the polynomial's value at 1 is -6 (`conway_shape`).
-- `growth_20`: for every string but the empty one and 22, from day 412 on, each day's string is between 1.30357726903429639125 and 1.30357726903429639126 times as long as the day before's. `growth_3`, `growth_10`, `growth_50` and `growth_100` say the same to 3, 10, 50 and 100 places, from days 79, 212, 1007 and 2002. Each is the theorem `growth_bracket` with numbers put in and one check by the kernel, and other numbers can be put in.
-- `growth_limit`: to within any 1/k, one fraction serves for every string but the empty one and 22, from some day on. That is what it means for the factor of growth to have a limit, and for the limit to be the same for all strings. The day that this proof gives is absurdly late; for a day one can name, use a bracket.
-- `conway_root_3` to `conway_root_100`: at the lower end of each of those brackets Conway's polynomial is below zero, and at the upper end above zero.
+- `gain_recurrence` (called `length_recurrence` until 17 December 2026, a name both reviewers found misleading; the old name still works): take any finite string of natural numbers and write g(m) for how much longer it is on day m + 1 than on day m. Then for every day n from 24 on, c₀·g(n) + c₁·g(n + 1) + ⋯ + c₇₁·g(n + 71) = 0, where c₀, ..., c₇₁ are the coefficients of Conway's polynomial of degree 71. So the polynomial sits in the growth of every string, exactly, from the same day 24. It is the gains that obey it and not the lengths: 22 is 2 long for ever, and the polynomial's value at 1 is -6 (`conway_shape`).
+- `growth_20`: for every string but the empty one and 22, and for every n from 412 on, the string on day n + 1 is between 1.30357726903429639125 and 1.30357726903429639126 times as long as the string on day n, both ends included. The first pair of days it speaks of is 412 and 413. `growth_3`, `growth_10`, `growth_50` and `growth_100` say the same to 3, 10, 50 and 100 places, for n from 79, 212, 1007 and 2002 on. (Until 17 December 2026 this README and the comments on these theorems said "from day 412 on, each day's string is ... as long as the day before's", which reads a day earlier than the types say. Both reviewers caught it. One of them found by a finite computation outside Lean that the earlier pair of days holds as well; no theorem here says so.) Each is the theorem `growth_bracket` with numbers put in and one check by the kernel, and other numbers can be put in.
+- `growth_limit`: to within 1/k, for any positive whole number k, one fraction serves for every string but the empty one and 22, from some day on. That is what it means for the factor of growth to have a limit, and for the limit to be the same for all strings. The day that this proof gives is absurdly late; for a day one can name, use a bracket.
+- `conway_root_3` to `conway_root_100`: sign checks at the two ends of each of those brackets. `scaled conway a b` is a whole number that has the sign of the polynomial's value at a/b when b is positive; it is below zero at the lower end and above zero at the upper end. These do not by themselves say that a real root lies between. That takes the intermediate value theorem, and it is in `../ConwayGrowth` (see below).
 
 The empty string and 22 are the two strings that never change. The 72 coefficients in `conway` were compared with the OEIS (A137275).
 
-What these do not say. No real number appears, so no theorem here reads "the limit is Conway's constant". What stands instead: the factor of growth has a limit; the limit lies in a bracket 10⁻¹⁰⁰ wide; Conway's polynomial has a root in that bracket; and the gains obey the polynomial, which is why the limit must be a root of it. That last step, and that the polynomial has no factors, so that the constant is algebraic of degree 71 and no less, are not proved here.
+What these do not say. No real number appears in this folder, so no theorem in it reads "the limit is Conway's constant". What stands in it: for all strings but the two and all late days the ratios lie in one bracket, as narrow as one likes, which gives a common limit once there are real numbers to hold it; every late ratio lies in a bracket 10⁻¹⁰⁰ wide; the polynomial changes sign across that bracket; and the gains obey the polynomial. That the limit is a root of the polynomial, and that the polynomial has no factors, so that the constant is algebraic of degree 71 and no less, are not proved in this folder.
+
+**Both are proved in [`../ConwayGrowth`](../ConwayGrowth), with mathlib, by a reviewer.** ChatGPT, one of the two AI reviewers who read these five files on 17 December 2026, sent back with its review a Lean file that proves the two remaining steps on top of this folder's theorems: for every string but the empty one and 22, the ratio of consecutive lengths tends to the one positive real root of Conway's polynomial; and that polynomial is the minimal polynomial of the limit over the rationals, of degree 71. The file is in that folder as it came. Its README says what the theorem is, what was checked in the session that received it, and what GitHub's machine checks.
 
 How it goes. From day 24 a string is elements, each on its own, so its length is the sum of theirs (`len_elements`). `Lengths.lean` has a decay table of 94 rows: which species each species falls into a day on. The species are the 92, and plutonium and neptunium that end in 4, which stand for every transuranic element, since the last number changes no length. The kernel checks each row against the split test (`decay_ok`). `slen n i`, the length of species i after n days, is worked out from the table alone and proved to be the true length (`len_species`). Then:
 
@@ -158,12 +160,14 @@ nanoda_bin tools/nanoda.json
 
 It answered "Checked 2869 declarations with no errors", in six and a half minutes, with the three axioms permitted and no others, and printed the statement of `every_string` back as it stands above.
 
-The folder `review` holds three files that are not part of the library (see "Who has read it"). After the build:
+The folder `review` holds five files that are not part of the library (see "Who has read it"). After the build:
 
 ```
 lake env lean review/ReviewChecks.lean     # a reviewer's further theorems, and the axioms of each
 lake env lean review/Bridge.lean           # the rule of the earlier Lean proof is this rule
 python3 review/check_witness.py ..         # the reviewer's counts; Python 3.10 or later
+lake env lean review/ReaderChecks.lean     # the second review's further checks, on the files about lengths
+python3 review/check_review.py .           # that review's arithmetic: the polynomial, its root, the brackets
 python3 tools/lengths.py                   # checks from outside on the files about lengths
 ```
 
@@ -199,7 +203,7 @@ The files, in the order they build:
 | `Atoms.lean` | the elements are atoms |
 | `Examples.lean` | checks on the definitions |
 | `Lengths.lean` | the decay table; the length of a species from the table; a string's length as a sum |
-| `Polynomial.lean` | Conway's polynomial; `length_recurrence` |
+| `Polynomial.lean` | Conway's polynomial; `gain_recurrence` |
 | `Growth.lean` | one day's check holds for ever; `growth_bracket` |
 | `Constant.lean` | Conway's constant to 3, 10, 20, 50 and 100 places; the polynomial changes sign there |
 | `Limit.lean` | `growth_limit` |
@@ -220,7 +224,7 @@ The definitions and the statements are the same, written in Lean: `concat` is `L
 
 ## What is not proved
 
-That every string but the empty one and 22 comes to hold all 92 elements. That is Conway's other theorem about the rule, and it is not here. How fast strings grow is here since 17 December 2026, as far as "How long the strings are" says, and with the limits named there: no real numbers, and nothing about the polynomial having no factors. Neither is in the Coq files. Nor is it proved that a compound can be cut into elements in only one way.
+That every string but the empty one and 22 comes to hold all 92 elements. That is Conway's other theorem about the rule, and it is not here. How fast strings grow is here since 17 December 2026, as far as "How long the strings are" says, without real numbers. The two steps that need them, that the limit is Conway's constant and that its degree is 71, are in [`../ConwayGrowth`](../ConwayGrowth), by a reviewer. None of this is in the Coq files. Nor is it proved that a compound can be cut into elements in only one way.
 
 ## What came before
 
@@ -237,7 +241,7 @@ In proof assistants: Cody Roux's Coq file (2021, github.com/codyroux/look-and-sa
 
 We have read its statements and its README, and have not built it. It has things these files lack: its statements stand in a file of their own, made for an independent comparison tool, and it comes with a description of the proof for human readers. These files have `exactly` and `element_atom`, which we did not find there, and need no library. We claim no priority for the theorem in Lean or in any proof assistant.
 
-Lean's mathlib lists the theorem among those not yet formalized (issue 6091, "My 100 theorems", in a copy of 27 September 2026). The entry has two parts. The first, as worded there, asks for strings that use only the digits 1 to 3. That is not enough: 1111 becomes 41, and on no day is it a compound of the 92 (`ReviewChecks.four_ones_counterexample`). `exactly` has the condition that is right, and `ReviewChecks.corrected_14a` puts the corrected statement together. The second part is that the ratio of consecutive lengths approaches Conway's constant, an algebraic number of degree 71. "How long the strings are" has the ratio, its limit and the polynomial in whole numbers; it does not have the real number, or the degree.
+Lean's mathlib lists the theorem among those not yet formalized (issue 6091, "My 100 theorems", in a copy of 27 September 2026). The entry has two parts. The first, as worded there, asks for strings that use only the digits 1 to 3. That is not enough: 1111 becomes 41, and on no day is it a compound of the 92 (`ReviewChecks.four_ones_counterexample`). `exactly` has the condition that is right, and `ReviewChecks.corrected_14a` puts the corrected statement together. The second part is that the ratio of consecutive lengths approaches Conway's constant, an algebraic number of degree 71. "How long the strings are" has the ratio, its limit and the polynomial in whole numbers. The real number and the degree are in [`../ConwayGrowth`](../ConwayGrowth), whose `Audit.lean` states the whole of the second part as one theorem, `growth_from_original_data`. Nothing here has been offered to mathlib, and whether the keepers of that list would count either part as done is theirs to say.
 
 ## Who has read it
 
@@ -252,8 +256,12 @@ Both files were run again in the session that received the reports, against a fr
 
 What the reviewers found wrong was in this README and in comments, not in the Lean: the earlier Lean proof, which the README did not know; the sentence about 24 being the least, which no single theorem here stated; and headers of the generated files that named programs which are not in this repository (they now name `tools/tables.py`). The other reviewer could not build anything, and did not find the earlier proof.
 
-Both reviewers are programs. No person has read the definitions against the words, or the proofs.
+The five files about lengths went to the same two reviewers on 17 December 2026, each alone, with nine questions and this repository at revision `359721b`. Both found that the definitions and the types say what was meant. Both found the same three faults in the words: the name `length_recurrence` for a theorem about gains; "from day 412 on, each day's string ... the day before's", which is a day earlier than `412 ≤ n` with days n and n + 1; and "to within any 1/k" for a k that the type lets be 0. Both also pointed out that `scaled` was described by a degree where the code uses the last index, and that the sign checks do not by themselves give a real root. All of that is mended in this revision: the theorem is now `gain_recurrence`, with the old name kept as a second name for it, and the comments and this README say what the types say. No statement changed.
+
+ChatGPT again built the project and ran checks of its own, which are in `review/` as they came: `ReaderChecks.lean` (SHA-256 begins `c4d21462`) and `check_review.py` (begins `beb69b4a`). Among them: applied to lengths and not to gains, the polynomial gives 4 for the string 3 on day 24, and the same value on every later day (`raw_three`, `same_residual`), so the lengths obey the recurrence of (x − 1) times the polynomial; a string is unchanged by the rule exactly when it is empty or 22 (`fixed_iff`); and the polynomial is still below zero at the middle of the hundred-place bracket, so the constant rounds up there (`midpoint_neg`). Then it went further than it was asked, and wrote the proof in `../ConwayGrowth`. Gemini could run nothing and worked from the text. It pointed out that the two paths through holmium already give most of a proof that every string comes to hold all 92 elements.
+
+All the reviewers are programs. No person has read the definitions against the words, or the proofs.
 
 ## Who wrote it
 
-A run of Claude, Anthropic's model (Claude Fable 5.2), wrote these Lean files in one session on 15 and 16 December 2026, from the Coq files in this repository, which earlier runs of the same model had written. A later run wrote the five files about lengths, `tools/lengths.py` and `review/Bridge.lean` on 17 December 2026; no reviewer has read those five files. No person has read the proofs. Lean's kernel has, and the programs named above. If you read the definitions in `Defs.lean` and find that one of them does not say what the words say, that is the report that would matter most.
+A run of Claude, Anthropic's model (Claude Fable 5.2), wrote these Lean files in one session on 15 and 16 December 2026, from the Coq files in this repository, which earlier runs of the same model had written. A later run wrote the five files about lengths, `tools/lengths.py` and `review/Bridge.lean` on 17 December 2026; two reviewers have since read the definitions and statements of those five files (see above). The two Lean files in `../ConwayGrowth` are not Claude's: ChatGPT wrote them. No person has read the proofs. Lean's kernel has, and the programs named above. If you read the definitions in `Defs.lean` and find that one of them does not say what the words say, that is the report that would matter most.
