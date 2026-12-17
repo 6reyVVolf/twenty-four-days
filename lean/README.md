@@ -1,6 +1,6 @@
 # Twenty-Four Days, in Lean 4
 
-Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked by Lean's kernel. It is the theorem of the Coq files in this repository (`Cosmo.v`, `More.v`, `Every.v`), proved again in Lean 4.37.0 with no library beyond Lean's own. Since 17 December 2026 there is also, built on it, how long every string is, day by day: Conway's polynomial and Conway's constant, without real numbers (see "How long the strings are").
+Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked by Lean's kernel. It is the theorem of the Coq files in this repository (`Cosmo.v`, `More.v`, `Every.v`), proved again in Lean 4.37.0 with no library beyond Lean's own. Since 17 December 2026 there is also, built on it, how long every string is, day by day: Conway's polynomial and Conway's constant, without real numbers (see "How long the strings are"); and Conway's Chemical Theorem with a day: from day 51 on, every string but the empty one and 22 holds all 92 elements at once, and no earlier day will do, which a reviewer proved (see "Which elements a string holds").
 
 ## What is proved
 
@@ -119,7 +119,7 @@ What these do not say. No real number appears in this folder, so no theorem in i
 How it goes. From day 24 a string is elements, each on its own, so its length is the sum of theirs (`len_elements`). `Lengths.lean` has a decay table of 94 rows: which species each species falls into a day on. The species are the 92, and plutonium and neptunium that end in 4, which stand for every transuranic element, since the last number changes no length. The kernel checks each row against the split test (`decay_ok`). `slen n i`, the length of species i after n days, is worked out from the table alone and proved to be the true length (`len_species`). Then:
 
 - The recurrence. The kernel adds up seventy-two terms for each of the 94 species (`conway_species`), and a sum of sequences that obey a linear recurrence obeys it too.
-- A bracket. If on one day every species but hydrogen grows by a factor between two bounds, it does so on the next day as well, because its next length is the sum of the lengths of what it falls into (`inv_step`). So one check on one day holds for ever (`inv_forever`). Hydrogen does not grow at all. It never stands next to itself in a string a day old or more (`noHH_of_norun`), so the other elements outnumber it, and a little room kept below the lower bound pays for it.
+- A bracket. If on one day every species but hydrogen grows by a factor between two bounds, it does so on the next day as well, because its next length is the sum of the lengths of what it falls into (`inv_step`). So one check on one day holds for ever (`inv_forever`). Hydrogen does not grow at all. It never stands next to itself in a string a day old or more (`noHH_of_norun`), so there is at most one more of it than of all the other elements together (`cnt_bound`), and a little room kept below the lower bound pays for it.
 - The limit. Holmium (species 24) is reached from every species but hydrogen in exactly 16 days, and reaches each of the 92 in exactly 40 (`to_pivot`, `from_pivot`, checked by the kernel). If holmium's factor lies in the upper half of a bracket, then 16 days on no species' factor can sit at the very bottom of it, and the lower end can be raised by a fixed fraction of the width; if in the lower half, the upper end comes down (`stage`). The fraction is about 10⁻¹⁵⁷, and it is the same at every stage, so the width goes to nothing (`bernoulli`, `narrow`).
 
 The kernel runs `slen` for up to 1,979 days. It is a function written with `Nat.rec`, so the kernel keeps each of a day's 94 values once; the check for a hundred places takes seconds.
@@ -130,6 +130,80 @@ With the five files about lengths, a clean build took 5 minutes 44 seconds on tw
 
 Apart from the script, a small C program followed three real strings for 72 days: those that start from 3, from 12 and from 13. On every day their lengths are the table's (462,523,738 for the first and 602,929,610 for the other two on day 72), and the 72 gains of each obey the polynomial exactly. A string that is not an element would have to be followed to day 96, where it has some 10¹¹ numbers; for such strings the recurrence rests on the kernel.
 
+## Which elements a string holds
+
+Conway's Chemical Theorem says that the descendants of every string but the empty one and 22 come to involve all 92 common elements at once. Four files, written on 17 December 2026, prove it with a day: from day 51 on. A reviewer's file, which came the same day, proves that no earlier day will do, and that a string can be cut into elements in only one way.
+
+```lean
+-- LookAndSay/Species.lean
+def Full (s : List Nat) : Prop :=
+  ∃ es : List (List Nat), s = es.flatten ∧ (∀ e ∈ es, Element e) ∧
+    (∀ n, day n s = (es.map (day n)).flatten) ∧ ∀ e ∈ elems, e ∈ es
+
+-- LookAndSay/Chemical.lean
+theorem chemical (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2, 2]) (n : Nat) (hn : 51 ≤ n) :
+    Full (day n u)
+```
+
+In words:
+
+- `Full s` is `CompoundE s` with one clause more. The string `s` is elements laid end to end, which for ever after evolve side by side as they would alone, and each of the 92 strings of `elems` is one of those elements.
+- `chemical`: take any finite string of natural numbers but the empty one and 22. On day 51, and on every later day, it is a compound of elements that holds all 92 common elements. Day 0 is the string itself. Transuranic elements may be there as well; the theorem says nothing of them.
+
+The root file states `chemical` again and holds it to the three standard axioms.
+
+What it does not say. `chemical` does not say that 51 is the least such day. And `Full` says that some way of cutting the string into elements has all 92, not that every way has. The library proves neither. A reviewer's file proves both (see "Who has read it"). It imports the library as it stands and is checked with it:
+
+```lean
+-- review/ChemicalSharp.lean, a reviewer's file
+def Cutting (s : List Nat) (es : List (List Nat)) : Prop :=
+  s = es.flatten ∧ (∀ e ∈ es, Element e) ∧ ∀ n, day n s = (es.map (day n)).flatten
+
+theorem unique_cutting {s : List Nat} {es fs : List (List Nat)}
+    (h : Cutting s es) (k : Cutting s fs) : es = fs
+
+theorem full_iff_every (s : List Nat) :
+    Full s ↔ CompoundE s ∧ ∀ es, Cutting s es → ∀ e ∈ elems, e ∈ es
+
+theorem persists {s : List Nat} (h : Full s) (t : Nat) : Full (day t s)
+
+theorem sharp (n : Nat) :
+    (∀ u : List Nat, u ≠ [] → u ≠ [2,2] → Full (day n u)) ↔ 51 ≤ n
+
+def methuselum (m : Nat) : List Nat := [2,2,3,3,3,2,2,2,1,1,m]
+
+theorem methuselum_iff {m : Nat} (hm : m ≠ 1) (n : Nat) :
+    Full (day n (methuselum m)) ↔ 51 ≤ n
+```
+
+In words:
+
+- `unique_cutting`: `Cutting s es` says of a list `es` what `CompoundE s` asks some list to be: elements that laid end to end are `s` and for ever after evolve side by side. Two such lists for one string are the same list. So a string is cut into elements in one way or in none, and for a compound "some way of cutting it has all 92" and "every way has" are one sentence (`full_iff_every`).
+- `persists`: a string that holds all 92 holds them on every later day.
+- `sharp`: for a day n, the sentence "every string but the empty one and 22 holds all 92 on day n" is true exactly when n is 51 or more. So no day before 51 will do in `chemical`.
+- `methuselum_iff`: the string 2233322211 with one more number m after it, any natural number but 1, holds all 92 on day n exactly when n is 51 or more. With 2 for m it is 22333222112.
+
+**The string that needs all 51 days.** Take 22333222112. Conway's paper shows it, with any number above 1 for its last, under the name Methuselum (his Figure 2, with its split on day 9; this is a reviewer's reading, and the paper could not be opened in this session). Litherland's article, looked at here, says that Guy found atoms of longevity 24 and that dropping their first two digits leaves strings of longevity 24 too. 333222112, the string of `witness_23`, is this one without its first two digits. On day 50 the long string has 940,264 digits. Cut into elements it is 122,562 of them, and each of the 92 is among them but arsenic. More plainly, arsenic's 26 digits, 11131221131211322113322112, stand nowhere in that string. On day 51 all 92 are there. (Arsenic is the rarest of the 92, and it comes from selenium only; on day 49 the string lacks selenium and nothing else.)
+
+Two programs and a proof say so. `tools/chemical.py` follows the string digit by digit and checks each of these figures. So does the reviewer's `review/check51.py`, which shares nothing with it. The reviewer's proof does not build the long string. In the kernel it cuts day 24 of the string into elements (958 numbers and 124 elements, by the reviewer's program) and follows each of them down the decay table for 26 days more: the bit for arsenic stays clear (`check24`). A clear bit gives a cutting of that element's descendants with no arsenic in it (`rmask_clear`). Laid end to end these are a cutting of day 50 without arsenic, and since a string has only one cutting, day 50 is not `Full` (`no_arsenic`, `late`). The kernel does this for the last numbers 2, 3 and 4, and any other last number but 1 goes as 4 does (`avoids_arsenic`).
+
+Shorter strings do not need so long. With no argument `tools/chemical.py` finds the first day with all 92 for each of the 87,380 strings of 1 to 8 digits from 1 to 4: 22 never holds them, and none of the others needs more than 50 days. Run as `python3 tools/chemical.py 11`, which takes a quarter of an hour, it does the 5,592,404 strings of 1 to 11 digits. Of those, 22 never holds them; three need 51 days, 22333222112, 22333222113 and 22333222114; five need 50, which are 221, 22122, 2233322112, 2233322113 and 2233322114; and no other needs more than 49. The reviewer's program finds the same eight. (For `every_string`, among the strings of 1 to 9 digits from 1 to 4, the three that need all 24 days are 333222112, 333222113 and 333222114, which are the three slow strings here without their first two digits. They are not the only ones: 22333222112 and 22333222113 need all 24 days too. On day 23 neither can be written as common elements end to end, by a small search made here after the automatic review had said so.)
+
+Which strings need all 51 days? `methuselum_iff` proves it of 2233322211m for every m but 1. The reviewer's report describes all of them: any number of blocks 2233322211m, each with an m other than 1, 2 and 3, and after them nothing, or 22, or 22333222112, or 22333222113, or 22333222113 followed by 22 (the empty string and 22 alone are left out). This rests on a finite search and an argument in the report. It is not proved in Lean. The search was run again here and prints what the report says; the argument was read and not checked.
+
+How it goes. As for `every_string`: two days by argument and seven by the machine, and then forty-two days in which the pieces settle and spread. 2 + 7 + 42 = 51.
+
+- By number. `Species.lean` writes a compound as a list of species numbers, 0 to 93 (`HoldsI`). `rmask t i` is the set of species that species i holds t days on, as the bits of a number, worked out from the decay table alone, and `rmask_sound` proves that the strings agree with it. `covS` does the same for a string that is not yet elements but settles into them within fifteen days: each element is followed down the table from the day on which it is first cut free (`cov_sound`). And a compound that holds all 92 holds them the next day too, because each of the 92 stands in the decay row of one of the 92 (`full_look`).
+- One piece is not enough. Hydrogen alone stays hydrogen for ever. Each of the other 93 species, alone, needs between 35 and 44 days before it holds all 92 at once; so for a string that is not empty and not 22, `every_string` as it stands, with the slowest species, would give day 68. The good strings of the first search, each alone, need between 33 and 45 days after day 9, and 29 of the 665 that are not 22 need more than 42. What saves day 51 is that a slow piece never comes alone.
+- The second search. `ChemWalk.lean` runs the machine of the first search again and carries a number with it: the 92, as bits, that the pieces cut off so far will hold 42 days on. A branch is done when all 92 bits are set; the state it has reached then has only to be in the first search's table, and the first search answers for the rest of the seed. At the end of a seed all 92 must be set, unless nothing was cut off before and what comes out is the empty string or 22. This search needs no table of its own: from each of the two empty machines it is one search, at most 13 runs deep, with 585 nodes from one and 440 from the other. `walkC_sound` proves what its success means, and in `ChemCheck.lean` the kernel runs it, one first step at a time.
+- The whole string. `Chemical.lean` puts the pieces of a two-day-old string side by side, as `runs_fine` does for `every_string`. One piece that holds all 92 is enough. If no piece does, every piece is 22, and then the string was 22 or empty.
+
+The four files are 1,115 lines. A clean build of the whole library with them took 5 minutes 50 seconds here on two cores (69 jobs). `ChemCheck.lean` alone takes 105 seconds and at most 2.5 GB, and leanchecker replayed the four files again. nanoda, the second checker (see "How to check it"), read an export of `chemical`, `every_string`, `gain_recurrence` and `growth_limit` with all that they rest on: 5,320 declarations, no errors.
+
+`tools/chemical.py` checks them from outside, with Python 3 and nothing else, in two minutes. It reads the species, the decay table and the good strings out of the Lean files and finds again: the 35 to 44 days of single species other than hydrogen; the 33 to 45 days of single good strings; the second search, written again in Python, with its 585 and 440 nodes and its 2,219 and 1,655 hand-overs, each to a state that is in the first search's table, and that with 26 days in place of 27 it fails, at 6 ends and at 2, so that this proof cannot give day 50; the string 22333222112 on days 49, 50 and 51; and the first day with all 92 for every seed of 1 to 8 digits. It cuts real strings into elements with a test of its own, not the proof's.
+
+Is the day in print? We did not find it, and this is how it was looked for. The theorem is stated without a day: Litherland's article says it of any "sufficiently old descendant", and both reviewers read Conway's own statement the same way. Litherland's notes on his programs say that a notebook among them works out the earliest day by which, starting from any common element, all the common elements are present at once, and they print no number. One reviewer compiled that package's table program, repeated the notebook's test on its matrix and gets 44, the figure above. With the 24 days of the Cosmological Theorem that makes day 68 for every string. The same reviewer reads in Conway's proof, for the elements, an explicit and far more generous bound: 400 days after an element other than hydrogen is first there. In this session the article, those notes and Lairez and Storozhenko's paper were looked at for a day, through a tool that reads a page and answers questions about it, and two searches of the web were made. The reviewers between them also went through Conway's paper, Ekhad and Zeilberger, Watkins, and the entry A005150 of the OEIS with its comments. None of these has the day 51, or any exact day for every string. Martín's "Look-and-Say Biochemistry" (American Mathematical Monthly, 2006) none of us could read in full. No more is claimed than that.
+
 ## How to check it
 
 Lean 4.37.0 (`lean-toolchain` names it) and nothing else: no Mathlib, no other package.
@@ -138,7 +212,7 @@ Lean 4.37.0 (`lean-toolchain` names it) and nothing else: no Mathlib, no other p
 lake build
 ```
 
-It takes about six minutes on two cores and should end with "Build completed successfully". No single Lean process needed more than 1.5 GB of memory.
+It takes about six minutes on two cores and should end with "Build completed successfully". No single Lean process needed more than 2.5 GB of memory.
 
 The root file `LookAndSay.lean` restates the six theorems and, under each, has a `#guard_msgs` that fails the build unless the theorem rests on these axioms and no others: `propext`, `Classical.choice` and `Quot.sound`, the three that Lean's own library uses (`witness_23` needs only `propext`). There is no `sorry`, and no `native_decide`: no compiled code is trusted, and `Lean.ofReduceBool` and `Lean.trustCompiler` do not appear.
 
@@ -160,7 +234,7 @@ nanoda_bin tools/nanoda.json
 
 It answered "Checked 2869 declarations with no errors", in six and a half minutes, with the three axioms permitted and no others, and printed the statement of `every_string` back as it stands above.
 
-The folder `review` holds five files that are not part of the library (see "Who has read it"). After the build:
+The folder `review` holds seven files that are not part of the library (see "Who has read it"). After the build:
 
 ```
 lake env lean review/ReviewChecks.lean     # a reviewer's further theorems, and the axioms of each
@@ -168,10 +242,13 @@ lake env lean review/Bridge.lean           # the rule of the earlier Lean proof 
 python3 review/check_witness.py ..         # the reviewer's counts; Python 3.10 or later
 lake env lean review/ReaderChecks.lean     # the second review's further checks, on the files about lengths
 python3 review/check_review.py .           # that review's arithmetic: the polynomial, its root, the brackets
+lake env lean review/ChemicalSharp.lean    # the third review's theorems: one cutting only, and 51 is the least day
+python3 review/check51.py --lean . --through 11   # that review's own program; Python 3.10 or later, two minutes
 python3 tools/lengths.py                   # checks from outside on the files about lengths
+python3 tools/chemical.py                  # checks from outside on the files about which elements a string holds
 ```
 
-The workflow `.github/workflows/lean.yml` runs the build, the search for `sorry`, the table script, those four and leanchecker on GitHub's machines whenever the files change.
+The workflow `.github/workflows/lean.yml` runs the build, the search for `sorry`, the table script, those nine and leanchecker on GitHub's machines whenever the files change.
 
 ## How the proof goes
 
@@ -207,6 +284,10 @@ The files, in the order they build:
 | `Growth.lean` | one day's check holds for ever; `growth_bracket` |
 | `Constant.lean` | Conway's constant to 3, 10, 20, 50 and 100 places; the polynomial changes sign there |
 | `Limit.lean` | `growth_limit` |
+| `Species.lean` | compounds by species number; what a species holds some days on, as bits; `Full` |
+| `ChemWalk.lean` | the second search, which keeps count of the elements; `walkC_sound` |
+| `ChemCheck.lean` | the kernel runs the second search from the two empty machines |
+| `Chemical.lean` | `chemical` |
 
 ## The kernel does the search
 
@@ -224,13 +305,13 @@ The definitions and the statements are the same, written in Lean: `concat` is `L
 
 ## What is not proved
 
-That every string but the empty one and 22 comes to hold all 92 elements. That is Conway's other theorem about the rule, and it is not here. How fast strings grow is here since 17 December 2026, as far as "How long the strings are" says, without real numbers. The two steps that need them, that the limit is Conway's constant and that its degree is 71, are in [`../ConwayGrowth`](../ConwayGrowth), by a reviewer. None of this is in the Coq files. Nor is it proved that a compound can be cut into elements in only one way.
+That in the long run each element makes up a fixed share of a string, which is the other half of Conway's theorem about growth. Which strings need all 51 days of `chemical`: a reviewer's report describes them, and its Lean file proves it of one family (see "Which elements a string holds"). How fast strings grow is here since 17 December 2026, as far as "How long the strings are" says, without real numbers. The two steps that need them, that the limit is Conway's constant and that its degree is 71, are in [`../ConwayGrowth`](../ConwayGrowth), by a reviewer. None of this is in the Coq files. That 51 is the least day in `chemical`, and that a compound can be cut into elements in only one way, are not proved in the library itself: a reviewer's file, `review/ChemicalSharp.lean`, proves both.
 
 ## What came before
 
-The theorem is Conway's (1986). His proof with Richard Parker, and Mike Guy's proof that 24 days are enough and that 24 is the least, were lost. Ekhad and Zeilberger gave a computer proof in 1997, with 29 days. Litherland (2003) gave one with 24, for every string of positive integers. Watkins (2006) gave one by Haskell programs. Lairez and Storozhenko (arXiv 2024; American Mathematical Monthly, 2025) gave one by automata.
+The theorem is Conway's (1986). His proof with Richard Parker, and Mike Guy's proof that 24 days are enough and that 24 is the least, were lost. Ekhad and Zeilberger gave a computer proof in 1997, with 29 days. Litherland (2003) gave one with 24, for every string of positive integers. Watkins (2006) gave one by Haskell programs. Lairez and Storozhenko (arXiv 2024; American Mathematical Monthly, 2025) gave one by automata. Litherland's article and theirs say that a string splits into atoms in only one way; in Lean, that two such splittings of one string are the same is `unique_atoms` in `review/ChemicalSharp.lean`, a reviewer's.
 
-In proof assistants: Cody Roux's Coq file (2021, github.com/codyroux/look-and-say) shows that the sequence from 1 never holds a number above 3. Weiyi Wang's Lean project (2025, github.com/wwylele/LookAndSay) has the rule, the elements with their decay, and parts of the splitting theory. Charles C. Norton's Coq development (2025) has the elements, their decay and the one-day lemma, and lists the general theorem as missing. The Coq files in this repository (11 to 15 December 2026) prove it for every string.
+In proof assistants: Cody Roux's Coq file (2021, github.com/codyroux/look-and-say) shows that the sequence from 1 never holds a number above 3. Weiyi Wang's Lean project (2025, github.com/wwylele/LookAndSay) has the rule, the elements with their decay, and parts of the splitting theory. Charles C. Norton's Coq development (2025) has the elements, their decay and the one-day lemma, and lists the general theorem as missing. The Coq files in this repository (11 to 15 December 2026) prove it for every string. On Conway's constant: a Lean proof registered at Left to Solve for OEIS A005150 (lefttosolve.com/p/oeis-a005150, credited on 30 November 2026) has, for the sequence that starts from 1, that the ratio of consecutive lengths has a limit, with Conway's constant in its statement. A reviewer found it on 17 December 2026 and reports that its polynomial is (x² − 1) times Conway's and that it gives no degree; the page was looked at here, the proof was not. It is earlier than the files about lengths in this folder and than `../ConwayGrowth`, which are for every string.
 
 **These files are not the first proof of the theorem in Lean.** github.com/MarcPotempa/conway-cosmological-lean-proof has one, in Lean 4.27 with Mathlib, in five commits dated 13 December 2026: three days before these files, and before anything in this repository was public. When these files were written, one web search had found no formalization in Lean; a reviewer found this one on 17 December. Its README says that it was produced by Claude Fable 5 (model ID claude-fable-5-2), the model that wrote these files, and commissioned by Marc Potempa. The two were made apart, and by different methods: there, an automaton for each of the 24 days, after Lairez and Storozhenko; here, two days by argument, one search over a machine of seven levels, and two tables. Where they can be compared they agree:
 
@@ -260,8 +341,16 @@ The five files about lengths went to the same two reviewers on 17 December 2026,
 
 ChatGPT again built the project and ran checks of its own, which are in `review/` as they came: `ReaderChecks.lean` (SHA-256 begins `c4d21462`) and `check_review.py` (begins `beb69b4a`). Among them: applied to lengths and not to gains, the polynomial gives 4 for the string 3 on day 24, and the same value on every later day (`raw_three`, `same_residual`), so the lengths obey the recurrence of (x − 1) times the polynomial; a string is unchanged by the rule exactly when it is empty or 22 (`fixed_iff`); and the polynomial is still below zero at the middle of the hundred-place bracket, so the constant rounds up there (`midpoint_neg`). Then it went further than it was asked, and wrote the proof in `../ConwayGrowth`. Gemini could run nothing and worked from the text. It pointed out that the two paths through holmium already give most of a proof that every string comes to hold all 92 elements.
 
+The four files about which elements a string holds went to the same two reviewers on 17 December 2026, each alone, with eight questions and this repository at revision `afc046a`. Both found that the definitions and the type of `chemical` say the sentence over them, that no day is out by one, and that the hand-over from the second search to the first is sound. Each without the other pointed to the same next step: prove that the cutting is unique, and then prove that 51 is the least without building the long string, by cutting day 24 into elements and following each through the decay table for 26 days. Gemini, which could run nothing, set this out as a plan, with a sketch of the proof of uniqueness. ChatGPT did it.
+
+ChatGPT's two files are in `review/` as they came. `ChemicalSharp.lean` (SHA-256 begins `044189b5`) imports the library and proves the theorems shown under "Which elements a string holds", and with them `rmask_exact`, that a bit of `rmask` is set exactly when the species is in the cutting, and `direct_handover`, a shorter way from the second search to `Full`, which the library does not use. Ten guards in it hold its theorems to the three standard axioms. `check51.py` (begins `3b978e00`) shares nothing with `tools/chemical.py`. It finds the 92 elements by starting from the string 3 alone, follows 22333222112 to day 51 and prints where arsenic stands on days 49 and 51, finds the first day with all 92 for each of the 5,592,404 seeds, and builds the second search again from the open ends of the strings, looking up each hand-over in the table. Where the two programs count the same thing they agree to the digit. It also reads `elems` and the decay table out of the Lean files and finds them to be the 92 strings and the rows that it built for itself; and by the reviewer's own run, which was not repeated here, they are the 92 of the OEIS list A119566 and of the table that Litherland's program prints. Both files were run again in the session that received them, against a build of these sources: the Lean file compiles with no output, leanchecker replays it, nanoda read an export of eight of its theorems, `sharp` among them, with all that they rest on (3,515 declarations, no errors), and the program prints line for line what the reviewer's own log has. The reviewer also built the library, replayed it with leanchecker, wrote the tables again, and had nanoda read an export of `chemical` alone (3,340 declarations, no errors).
+
+What the two found wrong was in the words and in a script, again not in the Lean. This README counted 22 among the short seeds of which "none needs more", though 22 never holds the 92, and it said "29 of the 665" without saying that the 665 are the 666 good strings without 22. `tools/chemical.py` ended a branch of the second search when all 92 were covered without looking the state up in the first search's table, as the Lean does; it did not check the length on day 49, nor the names of the five seeds that need 50 days; and it stopped with an error when asked for seeds of one or two digits. All of that is mended in this revision, and no Lean file of the library changed for it. A count of declarations that went to the reviewers in a note came without the list of theorems exported; it stands above with its list. ChatGPT also found the slow string's name in Conway's paper and the calculation in Litherland's package (see "Which elements a string holds").
+
+This repository has an automatic review on its pull requests (Codex, a program). It read the pull request that brought the four files, before the two reviewers did, and found one sentence of this README wrong: it gave hydrogen, too, 35 to 44 days to hold all 92, and hydrogen never does. It read the pull request again when the reviewers' files had been added, and found a second: a sentence named three strings as the slowest for `every_string`, and that is so only among strings of up to nine digits. Both are mended.
+
 All the reviewers are programs. No person has read the definitions against the words, or the proofs.
 
 ## Who wrote it
 
-A run of Claude, Anthropic's model (Claude Fable 5.2), wrote these Lean files in one session on 15 and 16 December 2026, from the Coq files in this repository, which earlier runs of the same model had written. A later run wrote the five files about lengths, `tools/lengths.py` and `review/Bridge.lean` on 17 December 2026; two reviewers have since read the definitions and statements of those five files (see above). The two Lean files in `../ConwayGrowth` are not Claude's: ChatGPT wrote them. No person has read the proofs. Lean's kernel has, and the programs named above. If you read the definitions in `Defs.lean` and find that one of them does not say what the words say, that is the report that would matter most.
+A run of Claude, Anthropic's model (Claude Fable 5.2), wrote these Lean files in one session on 15 and 16 December 2026, from the Coq files in this repository, which earlier runs of the same model had written. A later run wrote the five files about lengths, `tools/lengths.py` and `review/Bridge.lean` on 17 December 2026; two reviewers have since read the definitions and statements of those five files (see above). The two Lean files in `../ConwayGrowth` are not Claude's: ChatGPT wrote them. A third run, later on 17 December 2026, wrote the four files about which elements a string holds and `tools/chemical.py`; two reviewers have since read their definitions and the statement of `chemical` (see above). `review/ChemicalSharp.lean` and `review/check51.py` are not Claude's: ChatGPT wrote them. No person has read the proofs. Lean's kernel has, and the programs named above. If you read the definitions in `Defs.lean` and find that one of them does not say what the words say, that is the report that would matter most.

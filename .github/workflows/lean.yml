@@ -64,6 +64,19 @@ jobs:
       - name: Checks from outside on the files about lengths (the decay table, real strings, the recurrence, the brackets)
         working-directory: lean
         run: python3 tools/lengths.py
+      - name: Checks from outside on the files about which elements a string holds (the second search again with its hand-overs, the slow string on days 49 to 51, every seed of up to eight digits)
+        working-directory: lean
+        run: python3 tools/chemical.py
+      - name: The third review's theorems, as they came (a string is cut into elements in one way only, and 51 is the least day). The file's own guards hold each to the three standard axioms, so it must compile with no output
+        working-directory: lean
+        shell: bash
+        run: |
+          out=$(lake env lean review/ChemicalSharp.lean)
+          echo "$out"
+          test -z "$out"
+      - name: That review's own program, as it came (the 92 elements from the string 3, the slow string to day 51, the second search with every hand-over, every seed of up to eleven digits)
+        working-directory: lean
+        run: python3 review/check51.py --lean . --through 11
       - name: Replay every declaration through the kernel again (about five minutes)
         working-directory: lean
         run: lake env leanchecker LookAndSay

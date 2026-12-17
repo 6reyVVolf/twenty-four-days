@@ -1,6 +1,6 @@
 # Twenty-Four Days
 
-Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked in Coq, and proved again in Lean 4 in the folder [`lean`](lean), which has a README of its own. The Lean folder also has how long every string is, day by day: Conway's polynomial and Conway's constant, without real numbers.
+Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked in Coq, and proved again in Lean 4 in the folder [`lean`](lean), which has a README of its own. The Lean folder also has how long every string is, day by day: Conway's polynomial and Conway's constant, without real numbers; and which elements a string holds: from day 51 on, all 92.
 
 ## What is proved
 
@@ -70,8 +70,8 @@ That each element is an atom is checked directly: cut each of the 92, and the tw
 
 ## What is not proved
 
-- That a compound splits in only one way.
-- Conway's two companion theorems, in these Coq files: that every string but the empty one and 22 comes to hold all 92 elements, and that strings grow at the rate of Conway's constant. The second is in the Lean folder since 17 December 2026, in a form without real numbers: from day 24 the amount by which a string grows each day obeys the recurrence of Conway's polynomial, and the factor by which it grows each day has a limit, the same for every string but the empty one and 22, held there between two numbers a hundred places long. See `lean/README.md`, "How long the strings are". The rest of the second, which needs real numbers, is in the folder [`ConwayGrowth`](ConwayGrowth), written by a reviewer: the limit is the one positive root of Conway's polynomial, and its degree over the rationals is exactly 71.
+- That a compound splits in only one way, in these Coq files. In Lean a reviewer has proved it (`lean/review/ChemicalSharp.lean`, `unique_cutting`).
+- Conway's two companion theorems, in these Coq files: that every string but the empty one and 22 comes to hold all 92 elements, and that strings grow at the rate of Conway's constant. Both are in the Lean folder since 17 December 2026. The first is there with a day: on day 51 and after, every such string holds all 92 at once (`lean/README.md`, "Which elements a string holds"); 51 is the least such day, because the string 22333222112 has no arsenic on day 50: two programs find that, and a reviewer has proved it in Lean (`lean/review/ChemicalSharp.lean`, `sharp`). The second is there in a form without real numbers: from day 24 the amount by which a string grows each day obeys the recurrence of Conway's polynomial, and the factor by which it grows each day has a limit, the same for every string but the empty one and 22, held there between two numbers a hundred places long. See `lean/README.md`, "How long the strings are". The rest of the second, which needs real numbers, is in the folder [`ConwayGrowth`](ConwayGrowth), written by a reviewer: the limit is the one positive root of Conway's polynomial, and its degree over the rationals is exactly 71.
 
 ## Earlier work
 
@@ -88,7 +88,7 @@ So the general theorem had been proved in a proof assistant, in Lean, before `Ev
 
 What stands here and, as far as we have read, not there: the theorem in Coq, on no axioms, and in Lean with no library; that 23 days on the string 333222112 cannot even be written as common elements laid end to end (`witness_23`; the day-23 theorem there excludes the ways of writing it that split); the exact domain of the 92 (`exactly`); and that the elements are atoms (`element_atom`). What stands there and not here: its statements in a file of their own, made for an independent comparison tool, and a description of the proof for human readers.
 
-Lean's mathlib keeps a list of a hundred theorems to formalize (issue 6091, "My 100 theorems"); this theorem and Conway's constant are on it, and a copy of that page from September 2026 shows the entry unmarked. As worded there, the first part asks for strings that use only the digits 1 to 3. That is not enough: 1111 is such a string, a day on it is 41, and the 4 never goes. `exactly` gives the condition that is right. The second part, Conway's constant, is in neither proof.
+Lean's mathlib keeps a list of a hundred theorems to formalize (issue 6091, "My 100 theorems"); this theorem and Conway's constant are on it, and a copy of that page from September 2026 shows the entry unmarked. As worded there, the first part asks for strings that use only the digits 1 to 3. That is not enough: 1111 is such a string, a day on it is 41, and the 4 never goes. `exactly` gives the condition that is right. The second part, Conway's constant, is in neither of those two proofs. Since 17 December 2026 it is in this repository's two Lean folders: its whole-number half in `lean`, and the limit and the degree in `ConwayGrowth`, by a reviewer.
 
 ## Who wrote it, and who has checked it
 

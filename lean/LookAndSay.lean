@@ -2,10 +2,10 @@
 # Conway's Cosmological Theorem for the look-and-say rule
 
 The statements, gathered in one place. `LookAndSay/Defs.lean` has every definition
-that they use.
+that the first six use; the two later sections say where theirs are.
 
 Each `#guard_msgs` below makes the build fail unless the theorem under it rests on
-Lean's three standard axioms and nothing else. In particular no compiled code is
+the axioms named there and no others: Lean's three standard axioms, or fewer. In particular no compiled code is
 trusted (`Lean.ofReduceBool` does not appear): the tables of the search were checked
 by Lean's kernel.
 -/
@@ -13,6 +13,7 @@ import LookAndSay.Atoms
 import LookAndSay.Examples
 import LookAndSay.Constant
 import LookAndSay.Limit
+import LookAndSay.Chemical
 
 open LookAndSay
 
@@ -114,3 +115,28 @@ example (k : Nat) : ∃ N Q P : Nat, 0 < Q ∧
 /-- info: 'LookAndSay.conway_root_100' does not depend on any axioms -/
 #guard_msgs in
 #print axioms conway_root_100
+
+/-!
+# Which elements a string holds
+
+`Full s` says that `s` is a compound of elements in which every one of the 92 common
+elements occurs. It is defined in `LookAndSay/Species.lean`, and it is `CompoundE s`
+with one clause more.
+-/
+
+/-- What `Full` says, word for word. -/
+example (s : List Nat) : Full s ↔
+    ∃ es : List (List Nat), s = es.flatten ∧ (∀ e ∈ es, Element e) ∧
+      (∀ n, day n s = (es.map (day n)).flatten) ∧ ∀ e ∈ elems, e ∈ es :=
+  Iff.rfl
+
+/-- Conway's Chemical Theorem, with a day. Every finite string of natural numbers but
+the empty one and 22 is, on day 51 and on every later day, a compound of elements in
+which every one of the 92 common elements occurs. -/
+example (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 51 ≤ n) :
+    Full (day n u) :=
+  chemical u hu h22 n hn
+
+/-- info: 'LookAndSay.chemical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms chemical
