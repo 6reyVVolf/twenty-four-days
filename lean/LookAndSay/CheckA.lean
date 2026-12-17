@@ -1,6 +1,6 @@
 /-
 CheckA.lean: Lean's kernel runs the search from each state in these parts of the
-table. Written by tools/emit.py.
+table. Written by tools/tables.py.
 -/
 import LookAndSay.CheckDefs
 

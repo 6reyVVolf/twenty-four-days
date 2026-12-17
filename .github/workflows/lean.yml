@@ -23,13 +23,32 @@ jobs:
         working-directory: lean
         shell: bash
         run: |
-          ! grep -rnE '\bsorry\b|native_decide|ofReduceBool|implemented_by|extern' --include='*.lean' LookAndSay
+          ! grep -rnE '\bsorry\b|native_decide|ofReduceBool|implemented_by|extern' --include='*.lean' LookAndSay review
       - name: The tables are what the program writes
         working-directory: lean
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/regen" && python3 tools/tables.py "$RUNNER_TEMP/regen"
           for f in Tables CheckA CheckB CheckC CheckD CheckS CheckG CheckAll; do cmp "$RUNNER_TEMP/regen/$f.lean" LookAndSay/$f.lean; done
+      - name: A reviewer's further theorems, as they came, hold against this build, on the same axioms
+        working-directory: lean
+        shell: bash
+        run: |
+          out=$(lake env lean review/ReviewChecks.lean)
+          echo "$out"
+          ! grep -qE 'error|warning|sorryAx|ofReduceBool|trustCompiler' <<< "$out"
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' <<< "$out")" = 14
+          grep -q "'LookAndSay.witness_23' depends on axioms: \[propext\]" <<< "$out"
+      - name: The rule of the earlier Lean proof is the rule of this one
+        working-directory: lean
+        shell: bash
+        run: |
+          out=$(lake env lean review/Bridge.lean)
+          echo "$out"
+          test "$out" = "'Bridge.las_eq_look' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      - name: The reviewer's finite checks on the elements and on day 23 and day 24 of 333222112
+        shell: bash
+        run: python3 lean/review/check_witness.py .
       - name: Replay every declaration through the kernel again (about five minutes)
         working-directory: lean
         run: lake env leanchecker LookAndSay

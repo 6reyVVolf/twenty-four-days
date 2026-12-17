@@ -1,6 +1,6 @@
 /-
 CheckG.lean: Lean's kernel checks that each good string settles into elements within
-fifteen days. Written by tools/emit.py.
+fifteen days. Written by tools/tables.py.
 -/
 import LookAndSay.CheckDefs
 

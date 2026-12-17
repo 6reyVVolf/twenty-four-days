@@ -1,5 +1,5 @@
 /-
-CheckAll.lean: the parts, put together. Written by tools/emit.py.
+CheckAll.lean: the parts, put together. Written by tools/tables.py.
 -/
 import LookAndSay.CheckA
 import LookAndSay.CheckB

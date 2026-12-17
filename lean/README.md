@@ -25,11 +25,11 @@ theorem element_atom {e : List Nat} (h : Element e) : Atom e
 In words:
 
 - `every_string`: from day 24 on, every finite string of natural numbers is a compound of the 92 and the transuranic elements.
-- `witness_23_every`: on day 23 the string 333222112 is no such compound. So 24 is the least number that will do for every string.
+- `witness_23_every`: 23 days on, the string 333222112 is not yet such a compound. With `every_string`, that makes 24 the least: a day will do for every string exactly when it is day 24 or later. That sentence is a theorem too, `ReviewChecks.sharp`, stated and proved by a reviewer (see "Who has read it").
 - `element_atom`: each of those elements is an atom. It cannot itself be cut in two parts that evolve side by side for ever.
 - `cosmological`: for a string of 1s, 2s and 3s in which no digit comes four times running, the 92 are enough.
 - `exactly`: those are exactly the strings that are compounds of the 92 alone on day 24.
-- `witness_23`: on day 23 the string 333222112 cannot even be written as elements of the 92 laid end to end, whether or not they would then split from one another.
+- `witness_23`: 23 days on, the string 333222112 cannot even be written as elements of the 92 laid end to end, whether or not they would then split from one another.
 
 Every definition these statements use is in `LookAndSay/Defs.lean`, which has no proofs in it:
 
@@ -70,6 +70,8 @@ def Atom (e : List Nat) : Prop := e ≠ [] ∧ ¬ Splits e
 
 `day n u` is the rule applied n times to `u`, so day 0 is `u` itself. `C3 u` says that `u` is made of 1s, 2s and 3s with no digit four times running. A count is one number, not its decimal digits: twelve 7s are said as the two numbers 12 and 7. Lean's numbers begin at 0, so a string here may hold a 0, which the literature does not allow; a 0 behaves like any number above 3. The empty string is a compound of no elements.
 
+`say` and `norun4` carry a state besides the string, and their descriptions are meant for the states that `look` and `C3` give them: a count of at least 1, and `0 0`. Elsewhere they do what the code says: `say 0 1 []` is `[0, 1]`, and `norun4 1 4 []` is `true`. What the two definitions built on them mean is proved in `review/ReviewChecks.lean`, by a reviewer: `look` writes a maximal run of n + 1 copies of d as the two numbers n + 1 and d (`maximal_run`), and `norun4 0 0 u` holds exactly when no four neighbours in `u` are equal (`norun4_iff`).
+
 `LookAndSay/Examples.lean` has checks on these definitions: 1211 becomes 111221; day 7 of 1 is 1113213211; the list has 92 strings and 1,223 digits, none twice; it is what the string 3 falls into when each string's next day is cut wherever the split test allows; plutonium becomes neptunium, and neptunium becomes Hf Pa H Ca Pu.
 
 ## How to check it
@@ -101,6 +103,16 @@ nanoda_bin tools/nanoda.json
 ```
 
 It answered "Checked 2869 declarations with no errors", in six and a half minutes, with the three axioms permitted and no others, and printed the statement of `every_string` back as it stands above.
+
+The folder `review` holds three files that are not part of the library (see "Who has read it"). After the build:
+
+```
+lake env lean review/ReviewChecks.lean     # a reviewer's further theorems, and the axioms of each
+lake env lean review/Bridge.lean           # the rule of the earlier Lean proof is this rule
+python3 review/check_witness.py ..         # the reviewer's counts; Python 3.10 or later
+```
+
+The workflow `.github/workflows/lean.yml` runs the build, the search for `sorry`, the table script, those three and leanchecker on GitHub's machines whenever the files change.
 
 ## How the proof goes
 
@@ -148,11 +160,39 @@ The definitions and the statements are the same, written in Lean: `concat` is `L
 
 ## What is not proved
 
-That every string comes to hold all 92 elements, and how fast strings grow (Conway's constant, 1.303577...). Those are Conway's other two theorems about the rule. Neither is here, and neither is in the Coq files.
+That every string comes to hold all 92 elements, and how fast strings grow (Conway's constant, 1.303577...). Those are Conway's other two theorems about the rule. Neither is here, and neither is in the Coq files. Nor is it proved that a compound can be cut into elements in only one way.
 
 ## What came before
 
-The theorem is Conway's (1986). His proof with Richard Parker, and Mike Guy's proof that 24 days are enough and that 24 is the least, were lost. Ekhad and Zeilberger gave a computer proof in 1997, with 29 days. Litherland (2003) gave one with 24, for every string of positive integers. Watkins (2006) gave one by Haskell programs. Lairez and Storozhenko (arXiv 2024; American Mathematical Monthly, 2025) gave one by automata. Charles C. Norton's Coq development (2025) has the elements, their decay and the one-day lemma, and lists the general theorem as missing. The Coq files in this repository (December 2026) prove it for every string. Lean's mathlib lists the theorem among those not yet formalized (issue 6091, in a copy of 27 September 2026), and one web search on 16 December 2026 found no formalization of it in Lean. One search shows little.
+The theorem is Conway's (1986). His proof with Richard Parker, and Mike Guy's proof that 24 days are enough and that 24 is the least, were lost. Ekhad and Zeilberger gave a computer proof in 1997, with 29 days. Litherland (2003) gave one with 24, for every string of positive integers. Watkins (2006) gave one by Haskell programs. Lairez and Storozhenko (arXiv 2024; American Mathematical Monthly, 2025) gave one by automata.
+
+In proof assistants: Cody Roux's Coq file (2021, github.com/codyroux/look-and-say) shows that the sequence from 1 never holds a number above 3. Weiyi Wang's Lean project (2025, github.com/wwylele/LookAndSay) has the rule, the elements with their decay, and parts of the splitting theory. Charles C. Norton's Coq development (2025) has the elements, their decay and the one-day lemma, and lists the general theorem as missing. The Coq files in this repository (11 to 15 December 2026) prove it for every string.
+
+**These files are not the first proof of the theorem in Lean.** github.com/MarcPotempa/conway-cosmological-lean-proof has one, in Lean 4.27 with Mathlib, in five commits dated 13 December 2026: three days before these files, and before anything in this repository was public. When these files were written, one web search had found no formalization in Lean; a reviewer found this one on 17 December. Its README says that it was produced by Claude Fable 5 (model ID claude-fable-5-2), the model that wrote these files, and commissioned by Marc Potempa. The two were made apart, and by different methods: there, an automaton for each of the 24 days, after Lairez and Storozhenko; here, two days by argument, one search over a machine of seven levels, and two tables. Where they can be compared they agree:
+
+- Its 92 elements and its two transuranic families are the strings of `elems`, `Pu` and `Np` (`review/check_witness.py` compares them, given a copy of that repository).
+- Its rule, `las`, reads a string from the right, and `look` reads it from the left. They are one function: `review/Bridge.lean` proves `las s = look s` for every `s`.
+- Its theorem `cosmological_forever` is then the statement of `every_string`, with `las^[n]` for `day n`.
+- Its day-23 theorem says that no way of writing day 23 of 333222112 as elements splits. `witness_23` here says more: it cannot be written as common elements end to end at all.
+
+We have read its statements and its README, and have not built it. It has things these files lack: its statements stand in a file of their own, made for an independent comparison tool, and it comes with a description of the proof for human readers. These files have `exactly` and `element_atom`, which we did not find there, and need no library. We claim no priority for the theorem in Lean or in any proof assistant.
+
+Lean's mathlib lists the theorem among those not yet formalized (issue 6091, "My 100 theorems", in a copy of 27 September 2026). The entry has two parts. The first, as worded there, asks for strings that use only the digits 1 to 3. That is not enough: 1111 becomes 41, and on no day is it a compound of the 92 (`ReviewChecks.four_ones_counterexample`). `exactly` has the condition that is right, and `ReviewChecks.corrected_14a` puts the corrected statement together. The second part is Conway's constant, which is not here.
+
+## Who has read it
+
+On 17 December 2026 two AI reviewers, Gemini and ChatGPT, each alone, were given the definitions, the six statements and seven questions, with this repository as it stood on 16 December (revision `5e97c60`). Both found that every definition says what the words say, that the definitions are those of the Coq files, and that each of the six types says the sentence under it. Neither found anything to change in a definition or a statement.
+
+One of them, ChatGPT, also built the project from a clean copy with Lean 4.37.0, ran leanchecker and nanoda, wrote the tables again and compared them, and reports that all of it passed. It wrote two files of its own, which are in `review/` as they came:
+
+- `review/ReviewChecks.lean` (SHA-256 begins `420c29a7`) imports the project and proves, among others: `maximal_run` and `norun4_iff`, named above; `sharp`, that `∀ u, CompoundE (day n u)` holds exactly when `24 ≤ n`; `ever_common`, that a string is a compound of the 92 on some day exactly when `C3` holds of it; `neighbours`, that two neighbouring pieces of a compound never meet, the last number of the one never being the first number of the other; and `corrected_14a`, which puts together, for every `C3` string from day 24 on, 92 distinct elements, atoms, independent evolution and boundaries that never meet.
+- `review/check_witness.py` (begins `f24001b9`) reads the element lists out of the Lean and Coq files and counts. Day 23 of 333222112 has 714 numbers and cannot be written as common elements end to end; the longest beginning of it that can has 423. Day 24 has 946 and can be written so in 40,093,897,665,282,048 ways, of which one is left when the cuts must hold for three days more. Each of the 1,188 cuts inside an element fails within nine days.
+
+Both files were run again in the session that received the reports, against a fresh build, and print what the reviewer reported. `review/Bridge.lean` was written in that session.
+
+What the reviewers found wrong was in this README and in comments, not in the Lean: the earlier Lean proof, which the README did not know; the sentence about 24 being the least, which no single theorem here stated; and headers of the generated files that named programs which are not in this repository (they now name `tools/tables.py`). The other reviewer could not build anything, and did not find the earlier proof.
+
+Both reviewers are programs. No person has read the definitions against the words, or the proofs.
 
 ## Who wrote it
 

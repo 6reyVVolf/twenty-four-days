@@ -205,7 +205,7 @@ gparts = [gcodes[i:i+GCAP] for i in range(0, len(gcodes), GCAP)]
 out = ['''/-
 Tables.lean: the two tables of the search, as numbers.
 
-This file is written by a program (tools/search.py and tools/emit.py). Nothing in
+This file is written by a program (tools/tables.py). Nothing in
 it is proved and nothing is assumed of it: the Check files decode each number and
 have Lean's kernel check what it stands for.
 
@@ -233,7 +233,7 @@ names = 'ABCDEFGH'
 for k in range(NFILES):
     body = ['''/-
 Check%s.lean: Lean's kernel runs the search from each state in these parts of the
-table. Written by tools/emit.py.
+table. Written by tools/tables.py.
 -/
 import LookAndSay.CheckDefs
 
@@ -251,7 +251,7 @@ CDS = [(c, d) for c in (1, 2, 3) for d in (1, 2, 3)]
 body = ['''/-
 CheckS.lean: the search from the two empty machines, which is far longer than from
 any other state. Lean's kernel checks it one first step at a time, to keep each
-check small. Written by tools/emit.py.
+check small. Written by tools/tables.py.
 -/
 import LookAndSay.CheckDefs
 
@@ -286,7 +286,7 @@ open(OUT + 'CheckS.lean', 'w').write('\n'.join(body))
 
 body = ['''/-
 CheckG.lean: Lean's kernel checks that each good string settles into elements within
-fifteen days. Written by tools/emit.py.
+fifteen days. Written by tools/tables.py.
 -/
 import LookAndSay.CheckDefs
 
@@ -306,7 +306,7 @@ def chain(prefix, n):
     return '\n    '.join(lines)
 imports = '\n'.join('import LookAndSay.Check%s' % names[k] for k in range(NFILES))
 open(OUT + 'CheckAll.lean', 'w').write('''/-
-CheckAll.lean: the parts, put together. Written by tools/emit.py.
+CheckAll.lean: the parts, put together. Written by tools/tables.py.
 -/
 %s
 import LookAndSay.CheckS
