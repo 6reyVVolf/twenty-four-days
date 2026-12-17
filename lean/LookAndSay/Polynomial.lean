@@ -86,7 +86,7 @@ of natural numbers, and let g(m) be how much longer it is on day m + 1 than on d
 Then for every day n from 24 on,
 `c₀ · g(n) + c₁ · g(n + 1) + ⋯ + c₇₁ · g(n + 71) = 0`,
 where c₀, ..., c₇₁ are the coefficients of Conway's polynomial. -/
-theorem length_recurrence (u : List Nat) (n : Nat) (hn : 24 ≤ n) :
+theorem gain_recurrence (u : List Nat) (n : Nat) (hn : 24 ≤ n) :
     comb conway (fun m => gain m u) n = 0 := by
   obtain ⟨es, _, F, D⟩ := len_elements u n hn
   have e0 : comb conway (fun m => gain m u) n = comb conway (fun m => gain (m + n) u) 0 := by
@@ -100,5 +100,11 @@ theorem length_recurrence (u : List Nat) (n : Nat) (hn : 24 ≤ n) :
     rw [h1, D, D]
   rw [e0, e1]
   exact comb_tot conway es (fun e he => element_recurrence (F e he))
+
+/-- The first name of `gain_recurrence`, kept so that files written against it still
+compile. The name says lengths and the theorem is about gains; both reviewers of
+17 December 2026 found it misleading. -/
+theorem length_recurrence (u : List Nat) (n : Nat) (hn : 24 ≤ n) :
+    comb conway (fun m => gain m u) n = 0 := gain_recurrence u n hn
 
 end LookAndSay

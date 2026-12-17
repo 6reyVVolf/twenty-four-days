@@ -328,7 +328,8 @@ theorem day_eq_nil (n : Nat) {u : List Nat} (h : day n u = []) : u = [] := by
 /-! ### The theorem -/
 
 /-- If every species but hydrogen grows within the bounds on day `N`, then every string
-but the empty one and 22 grows within them from day `N + 24` on. -/
+but the empty one and 22 grows within them from day `N + 24` on: for `n` from `N + 24`
+on, day `n + 1` against day `n`. -/
 theorem growth_of_inv {q d q' p' N : Nat} (hq : q' ≤ p') (hI : Inv q d q' p' N)
     (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : N + 24 ≤ n) :
     (q + d) * len n u ≤ q * len (n + 1) u ∧ q' * len (n + 1) u ≤ p' * len n u := by
@@ -366,7 +367,9 @@ theorem growth_of_inv {q d q' p' N : Nat} (hq : q' ≤ p') (hI : Inv q d q' p' N
 /-- **How fast every string grows.** Suppose the check of day `N` succeeds for the
 bounds `(q + d)/q` and `p'/q'`. Then for every finite string of natural numbers but
 the empty one and 22, and every day `n` from `N + 24` on, the string on day `n + 1` is
-at least `(q + d)/q` times and at most `p'/q'` times as long as on day `n`. -/
+at least `(q + d)/q` times and at most `p'/q'` times as long as on day `n`. (These are
+fractions when `q` and `q'` are positive, as in every use here. The type does not ask
+that they be, and with all five numbers 0 it says only `0 ≤ 0`.) -/
 theorem growth_bracket {q d q' p' N : Nat} (hq : q' ≤ p') (hc : invB q d q' p' N = true)
     (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : N + 24 ≤ n) :
     (q + d) * len n u ≤ q * len (n + 1) u ∧ q' * len (n + 1) u ≤ p' * len n u :=

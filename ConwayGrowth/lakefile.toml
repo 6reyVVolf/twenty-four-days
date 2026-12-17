@@ -1,0 +1,17 @@
+name = "ConwayGrowth"
+version = "1.0.0"
+defaultTargets = ["ConwayGrowth"]
+
+[[require]]
+name = "LookAndSay"
+path = "../lean"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "ConwayGrowth"
+# LookAndSay is a non-module library. The extension also imports mathlib modules.
+allowNonModules = true

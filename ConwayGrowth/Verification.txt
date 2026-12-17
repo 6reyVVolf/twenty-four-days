@@ -1,0 +1,35 @@
+Local verification of ConwayGrowth
+
+Lean 4.37.0 on Linux x86-64
+LookAndSay at 359721b2cc415f4508012173633b9d43d456b7f9
+mathlib at b19a33db3379b26e9dd8e640ee93c4f0548fca0a
+
+Lake used local copies of mathlib and its dependencies at the exact revisions
+in the manifest. The upstream LookAndSay modules required by ConwayGrowth
+and the new proof were compiled from source. Mathlib used its release cache.
+
+SHA-256
+818f829ee1d4a83ed463a65391a837e9a9a03e8c51ce67e01894827fdbcf75a0  ConwayGrowth.lean
+05b52e72dabd01105245b9a2a64a296e121e30a6655c0884247f47ecf68be731  Audit.lean
+
+First build from source
+Build completed successfully (4825 jobs).
+The only warnings were about importing mathlib from a file without a module
+header. LookAndSay uses the older import format. The library configuration
+now explicitly allows mixing the formats via allowNonModules. No Lean
+source was changed. The checks below used the final configuration.
+
+Lake build with input hashes recomputed and warnings promoted to errors
+Build completed successfully (4825 jobs).
+
+Lake check with rebuilding disabled
+All targets up-to-date (4825 jobs).
+
+Audit.lean with warnings promoted to errors
+'LookAndSay.growth_from_original_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LookAndSay.ConwayProof.growth_tendsto_conway' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LookAndSay.ConwayProof.growth_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LookAndSay.ConwayProof.positive_root_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LookAndSay.ConwayProof.irreducible_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LookAndSay.ConwayProof.conway_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LookAndSay.ConwayProof.conway_bounds_100' depends on axioms: [propext, Classical.choice, Quot.sound]
