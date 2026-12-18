@@ -67,7 +67,7 @@ jobs:
       - name: Checks from outside on the files about which elements a string holds (the second search again with its hand-overs, the slow string on days 49 to 51, every seed of up to eight digits)
         working-directory: lean
         run: python3 tools/chemical.py
-      - name: The numbers printed in Conway's paper of 1986, from outside (his polynomial, his root and his 92 abundances against the decay table; the Lean file of the two tables is what the script writes; days 254 and 280 are the first that the proofs can use, and on day 253 yttrium is outside the printed table)
+      - name: The numbers printed in Conway's paper of 1986, from outside (his polynomial, his root and his 92 abundances against the decay table; the Lean file of the two tables is what the script writes; days 254 and 280 are the first that the proofs can use, on day 253 yttrium is outside the printed table, and a reviewer's two seeds fail on days 258 and 284)
         working-directory: lean
         run: python3 tools/eureka.py
       - name: The third review's theorems, as they came (a string is cut into elements in one way only, and 51 is the least day). The file's own guards hold each to the three standard axioms, so it must compile with no output

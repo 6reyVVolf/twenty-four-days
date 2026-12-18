@@ -6,7 +6,7 @@ Usage, from the folder that holds lakefile.toml:
     python3 tools/eureka.py              the checks below
     python3 tools/eureka.py --lean DIR   write PeriodicTable.lean into DIR, and stop
 
-It needs Python 3 and nothing else, and takes about ten seconds. Nothing here is proved.
+It needs Python 3 and nothing else, and takes about half a minute. Nothing here is proved.
 One Lean file rests on it for its data: `LookAndSay/PeriodicTable.lean` holds the 92
 printed abundances, and the 92 shares rounded afresh, as this script writes them. Its
 theorems are about those numbers whatever they are; check 4 holds that file against
@@ -40,7 +40,10 @@ Lean files and checks:
    with half a unit, day 280 is the first;
 6. on day 253 yttrium alone is still outside the table, by its palladium and its
    rhodium, which is what `review/TableEvery.lean` proves of the palladium; and from
-   day 254 to day 600 each of the 93 species other than hydrogen, alone, is inside it.
+   day 254 to day 600 each of the 93 species other than hydrogen, alone, is inside it;
+7. the two seeds with which a reviewer's proof (the folder `EarliestDays`) shows that
+   days 258 and 284 are too early: 2212212212233312 has too much rhodium on day 258,
+   and 11211322112 too much rubidium for the rounded table on day 284.
 
 Not held against the scan: the third column of the table, the strings themselves. The
 atomic numbers here are those of the table on Wikipedia's page for the sequence, which
@@ -560,4 +563,82 @@ print('6. On day 253 yttrium, 1112133, has too little palladium and too much rho
 print('   each by a little over one unit; it is %d atoms then.' % atoms)
 print('   From day 254 to day 600 each species but hydrogen, alone, is inside the table. The string 3')
 print('   is outside it last on day 252.')
+
+# ---------------------------------------------------------------- 7. a reviewer's two seeds
+# A reviewer proved in Lean, in the folder EarliestDays, that the first days on which the
+# two tables hold for every string are 259 and 285, and gave a seed that fails on the day
+# before each. Here the two seeds are followed with none of the reviewer's code: the rule
+# itself until the string is elements laid end to end, and the decay table from there.
+def look(s):
+    out, i = [], 0
+    while i < len(s):
+        k = i
+        while k < len(s) and s[k] == s[i]:
+            k += 1
+        out += [k - i, s[i]]
+        i = k
+    return out
+
+def parses(s, at=0):
+    """Every way of writing s[at:] as common elements laid end to end, as lists of species."""
+    if at == len(s):
+        yield []
+        return
+    for k in range(92):
+        e = [int(c) for c in ELEMS[k]]
+        if s[at:at + len(e)] == e:
+            for rest in parses(s, at + len(e)):
+                yield [k] + rest
+
+def settle(seed):
+    """The first day on which the seed is elements that then evolve side by side for 15 days."""
+    s = [int(c) for c in seed]
+    for a in range(25):
+        for ks in parses(s):
+            whole, parts = s, [[int(c) for c in ELEMS[k]] for k in ks]
+            for _ in range(15):
+                whole, parts = look(whole), [look(q) for q in parts]
+                if whole != [x for q in parts for x in q]:
+                    break
+            else:
+                return a, ks
+        s = look(s)
+    return None
+
+def outside(ks, days, table, halves):
+    """Which bounds the atoms of the list ks break after that many days: (species, side) pairs."""
+    v = [0] * 94
+    for k in ks:
+        v[k] += 1
+    for _ in range(days):
+        w = [0] * 94
+        for i in range(94):
+            for k in DECAY[i]:
+                w[k] += v[i]
+        v = w
+    T = sum(v)
+    out = []
+    for j in range(92):
+        if 2 * S * v[j] <= (2 * table[j] - halves * U[j]) * T:
+            out.append((j, 'low'))
+        if 2 * S * v[j] >= (2 * table[j] + halves * U[j]) * T:
+            out.append((j, 'high'))
+    return out, Fraction(2 * S * v[RH], T), Fraction(2 * S * v[RB], T)
+
+RB = ELEMS.index(BY_NUMBER[36])        # rubidium is element 37
+check(NAME[RH] == '45 Rh' and NAME[RB] == '37 Rb' and (RH, RB) == (79, 42), 'rhodium and rubidium are species 79 and 42')
+aP, ksP = settle('2212212212233312')
+aR, ksR = settle('11211322112')
+outP, rh, _ = outside(ksP, 258 - aP, P, 2)
+outR, _, rb = outside(ksR, 284 - aR, R, 1)
+check(outP == [(RH, 'high')], 'on day 258 the first seed has too much rhodium for the printed table, and nothing else amiss')
+check(outR == [(RB, 'high')], 'on day 284 the second has too much rubidium for the rounded table, and nothing else amiss')
+check(outside(ksP, 259 - aP, P, 2)[0] == [] and outside(ksR, 285 - aR, R, 1)[0] == [], 'a day later each is strictly inside every bound')
+over_rh = float((rh - 2 * P[RH]) / (2 * U[RH]))
+over_rb = float((rb - 2 * R[RB]) / (2 * U[RB]))
+check(1.0029 < over_rh < 1.0030 and 0.5008 < over_rb < 0.5009, 'by 1.003 units and by 0.5008 of a unit')
+print('7. A reviewer\'s two seeds, followed with the rule and the decay table. 2212212212233312 is %d elements' % len(ksP))
+print('   on day %d; on day 258 its rhodium is %.6f units above the printed number, and on day 259 it is' % (aP, over_rh))
+print('   inside every printed bound. 11211322112 is %d elements on day %d; on day 284 its rubidium is' % (len(ksR), aR))
+print('   %.6f of a unit above the rounded number, and on day 285 it is inside every rounded bound.' % over_rb)
 print('All checks passed.')
