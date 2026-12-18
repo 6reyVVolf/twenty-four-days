@@ -44,8 +44,14 @@ Lean files and checks:
 
 Not held against the scan: the third column of the table, the strings themselves. The
 atomic numbers here are those of the table on Wikipedia's page for the sequence, which
-gives the same 92 strings as `elems`. If a number were attached to the wrong string,
-check 3 would fail, since no two of the 92 shares agree to eleven figures.
+gives the same 92 strings as `elems`. Two things tie each number to its string, and
+check 3 tests both. A printed abundance attached to the wrong string is caught unless
+the two strings have the same share to eleven figures. Only uranium and strontium do:
+their shares are equal exactly, since yttrium falls into one atom of each and nothing
+else makes either, and the paper prints one number for both. Those two are told apart
+by the chain that the table's third column is headed by: element 92 is the string 3,
+and each element below it stands in what the next one falls into a day on. (The
+automatic review of the pull request found that exception.)
 """
 import os, re, sys
 from fractions import Fraction
@@ -189,6 +195,18 @@ check(all(abs(share[j] - Fraction(10 ** 6 * b[j], sum(b))) < Fraction(1, 10 ** 1
 
 rows = re.findall(r'(\d+) ([A-Z][a-z]?) ([0-9.]+)', TABLE)
 check(len(rows) == 92 and sorted(int(z) for z, _, _ in rows) == list(range(1, 93)), 'ninety-two rows')
+# The numbering: element 92 is the string 3, and each element below it stands in what the
+# next one falls into a day on. Uranium and strontium have one share and one printed
+# number, so the abundances cannot tell those two apart; the chain does.
+check(BY_NUMBER[91] == '3', 'element 92 is the string 3')
+check(all(ELEMS.index(BY_NUMBER[n - 1]) in DECAY[ELEMS.index(BY_NUMBER[n])] for n in range(1, 92)),
+      'each element stands in what the next one falls into')
+u, sr, y = ELEMS.index('3'), ELEMS.index('3112112'), ELEMS.index('1112133')
+check((BY_NUMBER[91], BY_NUMBER[37], BY_NUMBER[38]) == ('3', '3112112', '1112133'), 'uranium, strontium and yttrium')
+check([i for i in range(94) if u in DECAY[i] or sr in DECAY[i]] == [y]
+      and DECAY[y].count(u) == 1 and DECAY[y].count(sr) == 1, 'uranium and strontium come from yttrium alone, one of each')
+check(share[u] == share[sr] and len(set(share)) == 91, 'their shares are equal, and no other two are')
+check(len(set(p for _, _, p in rows)) == 91, 'and no other two printed numbers are equal')
 check(all(len(p.replace('.', '')) == 11 for _, _, p in rows), 'eleven figures each')
 exact, high, low = [], [], []
 worst, worst_sym = Fraction(0), ''
@@ -203,12 +221,18 @@ for z, sym, p in rows:
     total += Fraction(p)
     (exact if abs(err) < Fraction(1, 2) else high if err > 0 else low).append(sym)
 check((len(exact), len(high), len(low)) == (77, 11, 4), 'seventy-seven, eleven and four')
+# No printed number is within one unit of another element's share, those two apart.
+stray = sorted((sa, sb) for za, sa, p in rows for zb, sb, _ in rows
+               if za != zb and abs(Fraction(p) - share[ELEMS.index(BY_NUMBER[int(zb) - 1])]) < Fraction(1, 10 ** len(p.split('.')[1])))
+check(stray == [('Sr', 'U'), ('U', 'Sr')], 'a number attached to another string is caught, uranium and strontium apart')
 check(worst_sym == 'Rh' and Fraction(81, 100) < worst < Fraction(82, 100), 'the furthest is rhodium, 0.82 of a unit low')
 check(high == 'Pa Th Xe Te Cd Pd Cl Al Mg Be He'.split() and low == 'Pb Au Pt Rh'.split(), 'which rows')
 print('3. All 92 abundances of pages 8 and 9 are within one unit of the last printed place')
 print('   (the furthest, rhodium, by %.2f of a unit). %d are the share rounded; %d are one unit above that' % (worst, len(exact), len(high)))
 print('   (%s) and %d one below (%s).' % (', '.join(high), len(low), ', '.join(low)))
 print('   The printed column adds up to %s.' % str(float(total)))
+print('   The numbering is the chain of the table from the string 3. Uranium and strontium have one')
+print('   share and one printed number; no other two of the 92 do.')
 
 # ---------------------------------------------------------------- 4. the Lean file
 # In the order of `elems`: the printed abundance times 10^9, one unit of its last place,
