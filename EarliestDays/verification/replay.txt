@@ -1,0 +1,28 @@
+leanchecker --verbose CertDefs WordData StateData CheckEdges CheckNumbers CertInput CertWords CertScore
+replaying CertScore
+replaying CertWords
+replaying CertInput
+replaying CheckNumbers
+replaying CheckEdges
+replaying StateData
+replaying WordData
+replaying CertDefs
+
+real	5m32.804s
+user	7m15.189s
+sys	0m46.455s
+exit 0
+
+leanchecker --verbose ChemicalSharp Boundary CertGraph CertLift Sharp Strict Audit
+replaying Audit
+replaying Strict
+replaying Sharp
+replaying CertLift
+replaying CertGraph
+replaying Boundary
+replaying ChemicalSharp
+
+real	0m7.990s
+user	0m6.629s
+sys	0m1.303s
+exit 0

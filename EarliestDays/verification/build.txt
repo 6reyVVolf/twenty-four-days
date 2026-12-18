@@ -1,0 +1,21 @@
+ℹ [99/107] Replayed Boundary
+info: Boundary.lean:109:0: 'TableReview.near_midpoint_304' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Boundary.lean:111:0: 'TableReview.not_on_258' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Boundary.lean:112:0: 'TableReview.not_on_284' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Boundary.lean:113:0: 'TableReview.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [101/107] Replayed Sharp
+info: Sharp.lean:105:0: 'SharpDays.printed_259' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Sharp.lean:106:0: 'SharpDays.rounded_285' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Sharp.lean:107:0: 'SharpDays.printed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Sharp.lean:108:0: 'SharpDays.rounded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Sharp.lean:109:0: 'SharpDays.earliest' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [103/107] Built Strict (1.2s)
+info: Strict.lean:124:0: 'SharpDays.printed_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Strict.lean:125:0: 'SharpDays.rounded_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Strict.lean:126:0: 'SharpDays.fifteen_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [105/107] Built Audit (197ms)
+Build completed successfully (107 jobs).
+
+real	0m1.569s
+user	0m1.477s
+sys	0m0.247s
