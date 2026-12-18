@@ -6,9 +6,14 @@ for each of the 92 common elements, its abundance: how many of every million ato
 of that element, in the long run. Each is printed to eleven figures. This file holds the
 92 printed numbers and proves that they are right to within one unit of the last printed
 place, for every string but the empty one and 22, from day 278 on (`periodic_table`).
-Fifteen of them are not the nearest: the file also holds the 92 shares rounded afresh
-to the same places, and proves those right to within half a unit, from day 304 on
-(`rounded_table`).
+Fifteen of them are one unit of the last place away from the share rounded: the file
+also holds the 92 shares rounded afresh to the same places, and proves those right to
+within half a unit, both ends included, from day 304 on (`rounded_table`).
+
+Reviewers' files outside this library go further. They have the bounds with "less
+than", so that the fifteen are not the nearest; the first days on which the two tables
+hold for every string, 259 and 285; and a limit for each share. See the folders
+`EarliestDays` and `PeriodicTableChecks`.
 
 The printed numbers were read off the scan in the Archimedeans' Eureka Digital Archive.
 The script `tools/eureka.py` holds them by atomic number, says how they were read, works
@@ -255,8 +260,9 @@ theorem commonest_rarest (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n :
 
 /-- **Conway's sentence.** His page 7 says that of every million atoms about 91790 will
 be of hydrogen and about 27 of arsenic. From day 278 on, in every string but the empty
-one and 22, cut into elements: of every million atoms at least 91790 and at most 91791 are
-hydrogen, and at least 27 and at most 28 are arsenic. -/
+one and 22, cut into elements: hydrogen is at least 91790 and at most 91791 in a million
+of all the cutting's atoms, and arsenic at least 27 and at most 28 in a million. These
+are rates for the whole cutting, not counts for each stretch of a million atoms. -/
 theorem hydrogen_and_arsenic (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat)
     (hn : 278 ≤ n) :
     ∃ es : List (List Nat), Cut (day n u) es ∧
@@ -436,8 +442,9 @@ theorem rounded_inv {j : Nat} (hj : j < 92) :
 empty one and 22, and any day `n` from 304 on. On that day the string has a cutting into
 elements in which each of the 92 common elements has a share of the atoms that is within
 half a unit of the last printed place of `rounded j` atoms in 10¹⁵, both ends included.
-So on each of those days `rounded j` is that day's share, rounded to the place that the
-paper prints. It is one cutting for all 92. -/
+So on each of those days `rounded j` is a nearest number of that place to the day's
+share. The bounds include both ends, so a share exactly between two neighbours is not
+ruled out here. It is one cutting for all 92. -/
 theorem rounded_table (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat)
     (hn : 304 ≤ n) :
     ∃ es : List (List Nat), Cut (day n u) es ∧ ∀ j, j < 92 →

@@ -189,8 +189,8 @@ example (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 278 �
       occ (species j) es ≤ occ [2,2] es ∧ occ arsenic es ≤ occ (species j) es :=
   commonest_rarest u hu h22 n hn
 
-/-- And of every million atoms between 91790 and 91791 are hydrogen, and between 27 and
-28 are arsenic. -/
+/-- And hydrogen is between 91790 and 91791 in a million of that cutting's atoms, taken
+all together, and arsenic between 27 and 28. -/
 example (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 278 ≤ n) :
     ∃ es : List (List Nat), Cut (day n u) es ∧
       91790 * es.length ≤ 1000000 * occ [2,2] es ∧ 1000000 * occ [2,2] es ≤ 91791 * es.length ∧

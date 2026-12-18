@@ -32,11 +32,12 @@ Lean files and checks:
 2. the root printed on page 16 agrees with the polynomial's largest root to 31 decimal
    places and no further;
 3. each of the 92 abundances printed on pages 8 and 9 is within one unit of its last
-   printed place of the share that the decay table gives, and which of them are that
-   share rounded;
+   printed place of the share that the decay table gives 480 days on from one atom of
+   uranium, and which of them are that share rounded;
 4. `LookAndSay/PeriodicTable.lean` is what this script writes;
 5. day 254 is the first day on which the check that `periodic_table` rests on succeeds,
-   and with half a unit in place of one it never does; for the table rounded afresh,
+   and with half a unit in place of one it does not on any of the days 0 to 599; for
+   the table rounded afresh,
    with half a unit, day 280 is the first;
 6. on day 253 yttrium alone is still outside the table, by its palladium and its
    rhodium, which is what `review/TableEvery.lean` proves of the palladium; and from
@@ -178,6 +179,11 @@ print('   Its decimals 32 to 34 are %s; the root, cut off there, has %s.' % (LAM
 # ---------------------------------------------------------------- 3. the abundances
 # Follow the decay table from one atom of uranium. The numbers of atoms are whole numbers,
 # so the shares on a day are exact fractions; they settle by a factor of about 0.89 a day.
+# The shares used below are those of day 480. That 60 days more change nothing in their
+# first 18 places is evidence that they have settled, and not a bound on what is left. The
+# bounds that hold for every string and every late day are theorems: `periodic_table` and
+# `rounded_table`, and in the reviewers' folders `exact_days`, `LateMargins.both` and
+# `share_limit_every`.
 def counts(days):
     v = [0] * 92
     v[ELEMS.index('3')] = 1
@@ -230,9 +236,10 @@ stray = sorted((sa, sb) for za, sa, p in rows for zb, sb, _ in rows
 check(stray == [('Sr', 'U'), ('U', 'Sr')], 'a number attached to another string is caught, uranium and strontium apart')
 check(worst_sym == 'Rh' and Fraction(81, 100) < worst < Fraction(82, 100), 'the furthest is rhodium, 0.82 of a unit low')
 check(high == 'Pa Th Xe Te Cd Pd Cl Al Mg Be He'.split() and low == 'Pb Au Pt Rh'.split(), 'which rows')
-print('3. All 92 abundances of pages 8 and 9 are within one unit of the last printed place')
-print('   (the furthest, rhodium, by %.2f of a unit). %d are the share rounded; %d are one unit above that' % (worst, len(exact), len(high)))
-print('   (%s) and %d one below (%s).' % (', '.join(high), len(low), ', '.join(low)))
+print('3. Against the shares 480 days on from one atom of uranium, all 92 abundances of pages 8 and 9')
+print('   are within one unit of the last printed place (the furthest, rhodium, by %.2f of a unit).' % worst)
+print('   %d are that share rounded; %d are one unit above that (%s)' % (len(exact), len(high), ', '.join(high)))
+print('   and %d one below (%s).' % (len(low), ', '.join(low)))
 print('   The printed column adds up to %s.' % str(float(total)))
 print('   The numbering is the chain of the table from the string 3. Uranium and strontium have one')
 print('   share and one printed number; no other two of the 92 do.')
@@ -292,9 +299,14 @@ for each of the 92 common elements, its abundance: how many of every million ato
 of that element, in the long run. Each is printed to eleven figures. This file holds the
 92 printed numbers and proves that they are right to within one unit of the last printed
 place, for every string but the empty one and 22, from day 278 on (`periodic_table`).
-Fifteen of them are not the nearest: the file also holds the 92 shares rounded afresh
-to the same places, and proves those right to within half a unit, from day 304 on
-(`rounded_table`).
+Fifteen of them are one unit of the last place away from the share rounded: the file
+also holds the 92 shares rounded afresh to the same places, and proves those right to
+within half a unit, both ends included, from day 304 on (`rounded_table`).
+
+Reviewers' files outside this library go further. They have the bounds with "less
+than", so that the fifteen are not the nearest; the first days on which the two tables
+hold for every string, 259 and 285; and a limit for each share. See the folders
+`EarliestDays` and `PeriodicTableChecks`.
 
 The printed numbers were read off the scan in the Archimedeans' Eureka Digital Archive.
 The script `tools/eureka.py` holds them by atomic number, says how they were read, works
@@ -406,8 +418,9 @@ theorem commonest_rarest (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n :
 
 /-- **Conway's sentence.** His page 7 says that of every million atoms about 91790 will
 be of hydrogen and about 27 of arsenic. From day 278 on, in every string but the empty
-one and 22, cut into elements: of every million atoms at least @H1@ and at most @H2@ are
-hydrogen, and at least @A1@ and at most @A2@ are arsenic. -/
+one and 22, cut into elements: hydrogen is at least @H1@ and at most @H2@ in a million
+of all the cutting's atoms, and arsenic at least @A1@ and at most @A2@ in a million. These
+are rates for the whole cutting, not counts for each stretch of a million atoms. -/
 theorem hydrogen_and_arsenic (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat)
     (hn : 278 ≤ n) :
     ∃ es : List (List Nat), Cut (day n u) es ∧
@@ -463,8 +476,9 @@ theorem rounded_inv {j : Nat} (hj : j < 92) :
 empty one and 22, and any day `n` from 304 on. On that day the string has a cutting into
 elements in which each of the 92 common elements has a share of the atoms that is within
 half a unit of the last printed place of `rounded j` atoms in 10¹⁵, both ends included.
-So on each of those days `rounded j` is that day's share, rounded to the place that the
-paper prints. It is one cutting for all 92. -/
+So on each of those days `rounded j` is a nearest number of that place to the day's
+share. The bounds include both ends, so a share exactly between two neighbours is not
+ruled out here. It is one cutting for all 92. -/
 theorem rounded_table (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat)
     (hn : 304 ≤ n) :
     ∃ es : List (List Nat), Cut (day n u) es ∧ ∀ j, j < 92 →
@@ -533,8 +547,9 @@ check(Fraction(11, 1000) < margin < Fraction(12, 1000) and nearest == '52 Te',
 print('5. Day %d is the first on which the check behind `periodic_table` succeeds; the theorem is' % DAY)
 print('   for 24 days later. With half a unit in place of one unit it does not succeed in 600 days.')
 print('   For the table rounded afresh, with half a unit, day %d is the first, and `rounded_table`' % DAY2)
-print('   is for 24 days later. No share is nearer than %.3f of a unit to the middle between two' % float(margin))
-print('   neighbours of its last place; the nearest is tellurium.')
+print('   is for 24 days later. Of the shares of day 480 from uranium, none is nearer than %.3f of a unit' % float(margin))
+print('   to the middle between two neighbours of its last place; the nearest is tellurium\'s. That is')
+print('   no bound for every string and day; reviewers have proved such bounds in Lean.')
 
 # ---------------------------------------------------------------- 6. the day before
 # Plain bounds, with nothing to spare: is species i alone, t days on, inside the table?
