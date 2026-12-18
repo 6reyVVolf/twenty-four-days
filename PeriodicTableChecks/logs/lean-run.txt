@@ -1,0 +1,32 @@
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Build completed successfully (75 jobs).
+'TableEvery.periodic_table_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableEvery.rounded_table_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableEvery.yttrium_253' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableEvery.not_on_253' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking ShareLimit
+'ShareLimit.share_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Boundary
+'TableReview.near_midpoint_304' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableReview.not_on_258' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableReview.not_on_284' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableReview.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking StrictCheck
+'TableReview.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking StrictRounding
+'TableReview.rounded_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableReview.exactly_fifteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Consequences
+'TableReview.other_printed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableReview.other_rounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableReview.fifteen_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableReview.share_limit_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking LateMargins
+'LateMargins.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying LateMargins
+replaying Consequences
+replaying StrictRounding
+replaying StrictCheck
+replaying Boundary
+replaying ShareLimit
+Lean checks and replay finished.

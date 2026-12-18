@@ -1,0 +1,43 @@
+info: LookAndSay: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [3/75] Built LookAndSay.Defs (395ms)
+✔ [5/75] Built LookAndSay.Basic (288ms)
+✔ [7/75] Built LookAndSay.Tables (798ms)
+✔ [9/75] Built LookAndSay.Split (320ms)
+✔ [11/75] Built LookAndSay.Machine (222ms)
+✔ [13/75] Built LookAndSay.Grammar (328ms)
+✔ [15/75] Built LookAndSay.Fast (303ms)
+✔ [17/75] Built LookAndSay.Small (242ms)
+✔ [19/75] Built LookAndSay.Pieces (408ms)
+✔ [21/75] Built LookAndSay.Elements (1.0s)
+✔ [23/75] Built LookAndSay.Search (359ms)
+✔ [25/75] Built LookAndSay.CheckDefs (132ms)
+✔ [27/75] Built LookAndSay.CheckG (34s)
+✔ [28/75] Built LookAndSay.CheckS (49s)
+✔ [29/75] Built LookAndSay.CheckD (99s)
+✔ [30/75] Built LookAndSay.CheckC (101s)
+✔ [35/75] Built LookAndSay.CheckB (103s)
+✔ [37/75] Built LookAndSay.CheckA (96s)
+✔ [39/75] Built LookAndSay.CheckAll (238ms)
+✔ [41/75] Built LookAndSay.Main (308ms)
+✔ [43/75] Built LookAndSay.Lengths (1.3s)
+✔ [45/75] Built LookAndSay.Growth (642ms)
+✔ [47/75] Built LookAndSay.Least (2.1s)
+✔ [49/75] Built LookAndSay.Species (905ms)
+✔ [51/75] Built LookAndSay.Polynomial (2.6s)
+✔ [52/75] Built LookAndSay.Abundance (257ms)
+✔ [54/75] Built LookAndSay.ChemWalk (334ms)
+✔ [57/75] Built LookAndSay.Limit (2.8s)
+✔ [58/75] Built LookAndSay.Shares (1.9s)
+✔ [59/75] Built LookAndSay.Atoms (4.2s)
+✔ [63/75] Built LookAndSay.Constant (8.3s)
+✔ [64/75] Built LookAndSay.Examples (3.9s)
+✔ [67/75] Built LookAndSay.ChemCheck (100s)
+✔ [69/75] Built LookAndSay.Chemical (272ms)
+✔ [71/75] Built LookAndSay.PeriodicTable (133s)
+✔ [73/75] Built LookAndSay (321ms)
+Build completed successfully (75 jobs).
+
+real	5m41.449s
+user	12m3.122s
+sys	0m38.601s

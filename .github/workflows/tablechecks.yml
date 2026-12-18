@@ -1,0 +1,36 @@
+name: tablechecks
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  tablechecks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Lean 4.37.0 from its release page (the version that lean/lean-toolchain names)
+        run: |
+          grep -q 'v4.37.0' lean/lean-toolchain
+          sudo apt-get update -qq && sudo apt-get install -y -qq zstd
+          curl -sSfL -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.37.0/lean-4.37.0-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.37.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Lean's version
+        run: lean --version && lake --version
+      - name: The reviewer's files are as they came (this repository's list of their sums on arrival)
+        working-directory: PeriodicTableChecks
+        shell: bash
+        run: |
+          test "$(wc -l < RECEIVED.sha256)" = 17
+          sha256sum -c RECEIVED.sha256
+      - name: No sorry, no native_decide, no axiom, and nothing that runs code while Lean reads them
+        working-directory: PeriodicTableChecks
+        shell: bash
+        run: |
+          ! grep -nE '\bsorry\b|native_decide|ofReduceBool|implemented_by|@\[extern|^\s*axiom\b|#eval|run_cmd|\binitialize\b|\bunsafe\b|^import Lean' *.lean
+      - name: The reviewer's own script. It builds the library, compiles the third review's file and TableEvery, then its six files, holds each to the three standard axioms, and replays them through the kernel
+        shell: bash
+        run: bash PeriodicTableChecks/check-lean.sh "$PWD/lean"
+      - name: The reviewer's Python program. The abundance data against the Lean sources, and both finite graphs for days 259 and 285
+        shell: bash
+        run: python3 -I PeriodicTableChecks/verify.py --both --lean "$PWD/lean"
