@@ -12,6 +12,8 @@ What was checked in the session that received the files. It was a run of Claude,
 - Not done there: a build of these two files with mathlib. The workflow [`growth.yml`](../.github/workflows/growth.yml) does it on GitHub's machine. It fetches mathlib's cache, builds, runs `Audit.lean`, compares the seven axiom lists with `Verification.txt`, and replays the declarations of `ConwayGrowth` through the kernel with leanchecker. The Actions tab shows whether it passed.
 - No person has read these two files.
 
+*Added on 18 December 2026; not the reviewer's words either.* Conway's paper of 1986 (Eureka 46, page 16) says that Richard Parker and he proved the equation of degree 71 irreducible by reading it modulo 5, with repeated fifth powers of the decay matrix. The proof below works modulo the same prime, with 71 steps of taking fifth powers. The paper was read in a session on that day, after these files had come; see "How much of each element" in [`../lean/README.md`](../lean/README.md). Nothing below the line was changed.
+
 ---
 
 # Conway’s constant and the growth of look-and-say strings

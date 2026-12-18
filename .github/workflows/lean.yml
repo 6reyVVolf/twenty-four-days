@@ -67,6 +67,9 @@ jobs:
       - name: Checks from outside on the files about which elements a string holds (the second search again with its hand-overs, the slow string on days 49 to 51, every seed of up to eight digits)
         working-directory: lean
         run: python3 tools/chemical.py
+      - name: The numbers printed in Conway's paper of 1986, from outside (his polynomial, his root and his 92 abundances against the decay table; the Lean file of the two tables is what the script writes; days 254 and 280 are the first that the proofs can use, and on day 253 yttrium is outside the printed table)
+        working-directory: lean
+        run: python3 tools/eureka.py
       - name: The third review's theorems, as they came (a string is cut into elements in one way only, and 51 is the least day). The file's own guards hold each to the three standard axioms, so it must compile with no output
         working-directory: lean
         shell: bash
@@ -74,9 +77,20 @@ jobs:
           out=$(lake env lean review/ChemicalSharp.lean)
           echo "$out"
           test -z "$out"
+      - name: The two tables hold in every cutting, and day 253 is too early for the printed one. The third review's file is compiled as it came, and a file of this repository's own joins its theorem that a string has one cutting to the library's
+        working-directory: lean
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/rev"
+          lake env lean --root=review -o "$RUNNER_TEMP/rev/ChemicalSharp.olean" review/ChemicalSharp.lean
+          out=$(LEAN_PATH="$(lake env printenv LEAN_PATH):$RUNNER_TEMP/rev" lean review/TableEvery.lean)
+          echo "$out"
+          ! grep -qE 'error|warning|sorryAx|ofReduceBool|trustCompiler' <<< "$out"
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' <<< "$out")" = 4
+          test "$(wc -l <<< "$out")" = 4
       - name: That review's own program, as it came (the 92 elements from the string 3, the slow string to day 51, the second search with every hand-over, every seed of up to eleven digits)
         working-directory: lean
         run: python3 review/check51.py --lean . --through 11
-      - name: Replay every declaration through the kernel again (about five minutes)
+      - name: Replay every declaration through the kernel again (about eight minutes)
         working-directory: lean
         run: lake env leanchecker LookAndSay

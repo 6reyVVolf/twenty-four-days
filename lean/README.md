@@ -1,6 +1,6 @@
 # Twenty-Four Days, in Lean 4
 
-Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked by Lean's kernel. It is the theorem of the Coq files in this repository (`Cosmo.v`, `More.v`, `Every.v`), proved again in Lean 4.37.0 with no library beyond Lean's own. Since 17 December 2026 there is also, built on it, how long every string is, day by day: Conway's polynomial and Conway's constant, without real numbers (see "How long the strings are"); and Conway's Chemical Theorem with a day: from day 51 on, every string but the empty one and 22 holds all 92 elements at once, and no earlier day will do, which a reviewer proved (see "Which elements a string holds").
+Conway's Cosmological Theorem for the look-and-say sequence, for every string, checked by Lean's kernel. It is the theorem of the Coq files in this repository (`Cosmo.v`, `More.v`, `Every.v`), proved again in Lean 4.37.0 with no library beyond Lean's own. Since 17 December 2026 there is also, built on it, how long every string is, day by day: Conway's polynomial and Conway's constant, without real numbers (see "How long the strings are"); and Conway's Chemical Theorem with a day: from day 51 on, every string but the empty one and 22 holds all 92 elements at once, and no earlier day will do, which a reviewer proved (see "Which elements a string holds"). Since 18 December 2026 there is also how much of each element a string holds: from day 278 on, the 92 abundances of Conway's Periodic Table, as he printed them, are right for every string but those two, to within one unit of their last place (see "How much of each element").
 
 ## What is proved
 
@@ -110,7 +110,7 @@ In words:
 - `growth_limit`: to within 1/k, for any positive whole number k, one fraction serves for every string but the empty one and 22, from some day on. That is what it means for the factor of growth to have a limit, and for the limit to be the same for all strings. The day that this proof gives is absurdly late; for a day one can name, use a bracket.
 - `conway_root_3` to `conway_root_100`: sign checks at the two ends of each of those brackets. `scaled conway a b` is a whole number that has the sign of the polynomial's value at a/b when b is positive; it is below zero at the lower end and above zero at the upper end. These do not by themselves say that a real root lies between. That takes the intermediate value theorem, and it is in `../ConwayGrowth` (see below).
 
-The empty string and 22 are the two strings that never change. The 72 coefficients in `conway` were compared with the OEIS (A137275).
+The empty string and 22 are the two strings that never change. The 72 coefficients in `conway` were compared with the OEIS (A137275) and, on 18 December 2026, with the polynomial as Conway's paper prints it (see "How much of each element").
 
 What these do not say. No real number appears in this folder, so no theorem in it reads "the limit is Conway's constant". What stands in it: for all strings but the two and all late days the ratios lie in one bracket, as narrow as one likes, which gives a common limit once there are real numbers to hold it; every late ratio lies in a bracket 10⁻¹⁰⁰ wide; the polynomial changes sign across that bracket; and the gains obey the polynomial. That the limit is a root of the polynomial, and that the polynomial has no factors, so that the constant is algebraic of degree 71 and no less, are not proved in this folder.
 
@@ -183,7 +183,7 @@ In words:
 - `sharp`: for a day n, the sentence "every string but the empty one and 22 holds all 92 on day n" is true exactly when n is 51 or more. So no day before 51 will do in `chemical`.
 - `methuselum_iff`: the string 2233322211 with one more number m after it, any natural number but 1, holds all 92 on day n exactly when n is 51 or more. With 2 for m it is 22333222112.
 
-**The string that needs all 51 days.** Take 22333222112. Conway's paper shows it, with any number above 1 for its last, under the name Methuselum (his Figure 2, with its split on day 9; this is a reviewer's reading, and the paper could not be opened in this session). Litherland's article, looked at here, says that Guy found atoms of longevity 24 and that dropping their first two digits leaves strings of longevity 24 too. 333222112, the string of `witness_23`, is this one without its first two digits. On day 50 the long string has 940,264 digits. Cut into elements it is 122,562 of them, and each of the 92 is among them but arsenic. More plainly, arsenic's 26 digits, 11131221131211322113322112, stand nowhere in that string. On day 51 all 92 are there. (Arsenic is the rarest of the 92, and it comes from selenium only; on day 49 the string lacks selenium and nothing else.)
+**The string that needs all 51 days.** Take 22333222112. Conway's paper shows it, with any number above 1 for its last, under the name Methuselum, in his Figure 2, with its first split on day 9. (A reviewer read that there; the paper could not be opened in the session that wrote this section. A later session read it, and found the figure's first dot on its tenth line, which is day 9. What else it found is under "How much of each element".) Litherland's article, looked at here, says that Guy found atoms of longevity 24 and that dropping their first two digits leaves strings of longevity 24 too. 333222112, the string of `witness_23`, is this one without its first two digits. On day 50 the long string has 940,264 digits. Cut into elements it is 122,562 of them, and each of the 92 is among them but arsenic. More plainly, arsenic's 26 digits, 11131221131211322113322112, stand nowhere in that string. On day 51 all 92 are there. (Arsenic is the rarest of the 92, and it comes from selenium only; on day 49 the string lacks selenium and nothing else.)
 
 Two programs and a proof say so. `tools/chemical.py` follows the string digit by digit and checks each of these figures. So does the reviewer's `review/check51.py`, which shares nothing with it. The reviewer's proof does not build the long string. In the kernel it cuts day 24 of the string into elements (958 numbers and 124 elements, by the reviewer's program) and follows each of them down the decay table for 26 days more: the bit for arsenic stays clear (`check24`). A clear bit gives a cutting of that element's descendants with no arsenic in it (`rmask_clear`). Laid end to end these are a cutting of day 50 without arsenic, and since a string has only one cutting, day 50 is not `Full` (`no_arsenic`, `late`). The kernel does this for the last numbers 2, 3 and 4, and any other last number but 1 goes as 4 does (`avoids_arsenic`).
 
@@ -202,7 +202,113 @@ The four files are 1,115 lines. A clean build of the whole library with them too
 
 `tools/chemical.py` checks them from outside, with Python 3 and nothing else, in two minutes. It reads the species, the decay table and the good strings out of the Lean files and finds again: the 35 to 44 days of single species other than hydrogen; the 33 to 45 days of single good strings; the second search, written again in Python, with its 585 and 440 nodes and its 2,219 and 1,655 hand-overs, each to a state that is in the first search's table, and that with 26 days in place of 27 it fails, at 6 ends and at 2, so that this proof cannot give day 50; the string 22333222112 on days 49, 50 and 51; and the first day with all 92 for every seed of 1 to 8 digits. It cuts real strings into elements with a test of its own, not the proof's.
 
-Is the day in print? We did not find it, and this is how it was looked for. The theorem is stated without a day: Litherland's article says it of any "sufficiently old descendant", and both reviewers read Conway's own statement the same way. Litherland's notes on his programs say that a notebook among them works out the earliest day by which, starting from any common element, all the common elements are present at once, and they print no number. One reviewer compiled that package's table program, repeated the notebook's test on its matrix and gets 44, the figure above. With the 24 days of the Cosmological Theorem that makes day 68 for every string. The same reviewer reads in Conway's proof, for the elements, an explicit and far more generous bound: 400 days after an element other than hydrogen is first there. In this session the article, those notes and Lairez and Storozhenko's paper were looked at for a day, through a tool that reads a page and answers questions about it, and two searches of the web were made. The reviewers between them also went through Conway's paper, Ekhad and Zeilberger, Watkins, and the entry A005150 of the OEIS with its comments. None of these has the day 51, or any exact day for every string. Martín's "Look-and-Say Biochemistry" (American Mathematical Monthly, 2006) none of us could read in full. No more is claimed than that.
+Is the day in print? We did not find it, and this is how it was looked for. The theorem is stated without a day: Litherland's article says it of any "sufficiently old descendant", and both reviewers read Conway's own statement the same way. Litherland's notes on his programs say that a notebook among them works out the earliest day by which, starting from any common element, all the common elements are present at once, and they print no number. One reviewer compiled that package's table program, repeated the notebook's test on its matrix and gets 44, the figure above. With the 24 days of the Cosmological Theorem that makes day 68 for every string. The same reviewer reads in Conway's proof, for the elements, an explicit and far more generous bound: 400 days after an element other than hydrogen is first there. In this session the article, those notes and Lairez and Storozhenko's paper were looked at for a day, through a tool that reads a page and answers questions about it, and two searches of the web were made. The reviewers between them also went through Conway's paper, Ekhad and Zeilberger, Watkins, and the entry A005150 of the OEIS with its comments. None of these has the day 51, or any exact day for every string. Martín's "Look-and-Say Biochemistry" (American Mathematical Monthly, 2006) none of us could read in full. No more is claimed than that. On 18 December 2026 a later session read Conway's paper itself (see "How much of each element"): his Chemical Theorem is stated with no day, and the 400 days are in its proof, on page 13.
+
+## How much of each element
+
+Conway's paper has a Periodic Table (Eureka 46, pages 8 and 9) that gives each of the 92 common elements an abundance: how many of every million atoms are of that element, in the long run. Each is printed to eleven figures. His Arithmetical Theorem (page 13) says that the relative abundances of the elements tend to fixed values, all of them positive. Three files, written on 18 December 2026, hold the printed numbers themselves to that. They prove that from a named day on the shares in every string are those numbers, to within one unit of the last printed place; and then the like of the same numbers rounded afresh, to within half a unit.
+
+```lean
+-- LookAndSay/Abundance.lean
+def Cut (s : List Nat) (es : List (List Nat)) : Prop :=
+  s = es.flatten ∧ (∀ e ∈ es, Element e) ∧ ∀ n, day n s = (es.map (day n)).flatten
+def occ (a : List Nat) : List (List Nat) → Nat
+  | [] => 0
+  | e :: es => (if e = a then 1 else 0) + occ a es
+
+-- LookAndSay/PeriodicTable.lean, written by tools/eureka.py
+def printedL : List Nat := [102562852490, 56072543129000, ...]   -- 92 numbers, in the order of elems
+def ulpL : List Nat := [10, 1000, ...]
+def roundedL : List Nat := [102562852490, 56072543129000, ...]
+def printed (j : Nat) : Nat := printedL.getD j 0
+def ulp (j : Nat) : Nat := ulpL.getD j 0
+def rounded (j : Nat) : Nat := roundedL.getD j 0
+
+theorem periodic_table (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 278 ≤ n) :
+    ∃ es : List (List Nat), Cut (day n u) es ∧ ∀ j, j < 92 →
+      (printed j - ulp j) * es.length ≤ 10 ^ 15 * occ (species j) es ∧
+      10 ^ 15 * occ (species j) es ≤ (printed j + ulp j) * es.length
+
+theorem rounded_table (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 304 ≤ n) :
+    ∃ es : List (List Nat), Cut (day n u) es ∧ ∀ j, j < 92 →
+      (2 * rounded j - ulp j) * es.length ≤ 2 * 10 ^ 15 * occ (species j) es ∧
+      2 * 10 ^ 15 * occ (species j) es ≤ (2 * rounded j + ulp j) * es.length
+
+theorem printed_high : (List.range 92).filter (fun j => Nat.beq (rounded j + ulp j) (printed j))
+    = [2, 7, 17, 40, 45, 46, 56, 58, 68, 86, 90]
+theorem printed_low : (List.range 92).filter (fun j => Nat.beq (rounded j) (printed j + ulp j))
+    = [36, 70, 78, 79]
+theorem printed_right :
+    ((List.range 92).filter (fun j => Nat.beq (rounded j) (printed j))).length = 77
+```
+
+In words:
+
+- `Cut s es` is the body of `CompoundE s` with the list named: the strings of `es` are elements, laid end to end they are `s`, and for ever after they evolve side by side. `occ a es` is how many entries of the list `es` are the string `a`. `species j`, for j below 92, is entry j of `elems`.
+- `printed j` is the abundance that the paper prints for that element, as a whole number of atoms in every 10¹⁵. The paper has atoms per million, so uranium's 102.56285249 is 102562852490. `ulp j` is one unit of its last printed place on that scale: 10 for uranium, whose abundance has eight decimals.
+- `periodic_table`: take any finite string of natural numbers but the empty one and 22, and any day n from 278 on. Day 0 is the string itself. That day's string has a cutting into elements in which each of the 92 common elements has the share of the atoms that the paper prints for it, to within one unit of the last printed place, both ends included. The share is of all the atoms of the cutting, transuranic ones among them; those are none of the 92, and the theorem says nothing more of them. It is one cutting for all 92.
+- `rounded_table`: `rounded j` is a second table of 92 numbers on the same scale. On every day from 304 on, in a cutting of the same strings, each of the 92 has a share within half a unit of the last printed place of `rounded j`, both ends included. So on each of those days `rounded j` is that day's share, rounded to the place that the paper prints.
+- `printed_high`, `printed_low`, `printed_right`: the two tables are the same for 77 of the 92. For eleven the printed number is one unit of its last place above the rounded one: protactinium, thorium, xenon, tellurium, cadmium, palladium, chlorine, aluminium, magnesium, beryllium and helium. For four it is one unit below: lead, gold, platinum and rhodium. Tellurium, for one, is printed 2743.3629718, and its share rounds to 2743.3629717. The lists in these three theorems are places in `elems`; each line of the tables in `PeriodicTable.lean` names its element.
+
+Two more theorems in that file follow from `periodic_table`. `commonest_rarest`: from day 278 on, in such a cutting, none of the 92 has more atoms than hydrogen and none has fewer than arsenic. `hydrogen_and_arsenic`: Conway's page 7 says that of every million atoms about 91790 are hydrogen and about 27 are arsenic; on those days, of every million atoms of the cutting, at least 91790 and at most 91791 are hydrogen, and at least 27 and at most 28 are arsenic.
+
+The root file states all of these again. Its guards hold `periodic_table`, `rounded_table`, `commonest_rarest`, `hydrogen_and_arsenic` and `shares_of_table` to the three standard axioms.
+
+So the table as printed is right to within one unit of its last place, and fifteen of its last digits are not the nearest. For each of the fifteen, and each day from 304 on, `rounded_table` with `printed_high` or `printed_low` puts the share at least half a unit away from the printed number, on the side of the rounded one. The types say "at most" at both ends, so a share exactly in the middle between two neighbours would satisfy them with either neighbour. `tools/eureka.py`, which follows the decay table for 540 days with whole numbers, finds no share nearer to such a middle than 0.011 of a unit (tellurium's), and none of the printed numbers further from its share than 0.82 of a unit (rhodium's). Whether these fifteen digits have been remarked on in print, we did not look.
+
+What these do not say.
+
+- That the numbers in `PeriodicTable.lean` are the numbers of the paper is not a theorem. They were read off a scan (see below).
+- There is no limit here. `periodic_table` and `rounded_table` put each share between two bounds on every late day, as `growth_20` does for the growth. No theorem in this folder says that a share tends to anything; there is none for the shares like `growth_limit`. `shares_of_table`, in `Shares.lean`, gives bounds of this kind for any table of bounds for which one day's check of the decay table succeeds.
+- "Has a cutting." The library's theorems say that the day's string has a cutting with these shares. A string has only one cutting, by the reviewer's `unique_cutting` (see "Which elements a string holds"), and `review/TableEvery.lean` joins the two: `periodic_table_every` and `rounded_table_every` say the same of every cutting of the day's string. That file is this repository's own, and it is not part of the library because the reviewer's file is not.
+- The two days are not claimed to be the least. 278 is 24 + 254: the 24 days of `every_string`, and day 254 of the decay table, the first day on which the check that this proof needs succeeds (`tools/eureka.py`, check 5). For the printed table no day before 254 can stand in its place, because day 253 itself fails: on day 253 the string 1112133, which is yttrium, has too little palladium (`yttrium_253` and `not_on_253` in `review/TableEvery.lean`, by the kernel and `unique_cutting`). So the least day that serves every string is one of the days 254 to 278, and which of them we do not know. For the rounded table, 304 is 24 + 280, and nothing is proved of earlier days.
+- Nothing here says how rare the transuranic atoms are.
+
+```lean
+-- review/TableEvery.lean (this repository's own; it imports the reviewer's ChemicalSharp.lean)
+theorem periodic_table_every (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat)
+    (hn : 278 ≤ n) (es : List (List Nat)) (h : Cut (day n u) es) (j : Nat) (hj : j < 92) :
+    (printed j - ulp j) * es.length ≤ 10 ^ 15 * occ (species j) es ∧
+    10 ^ 15 * occ (species j) es ≤ (printed j + ulp j) * es.length
+
+def yttrium : List Nat := [1,1,1,2,1,3,3]
+theorem yttrium_253 (es : List (List Nat)) (h : Cut (day 253 yttrium) es) :
+    10 ^ 15 * occ (species 68) es < (printed 68 - ulp 68) * es.length
+theorem not_on_253 : ¬ ∀ u : List Nat, u ≠ [] → u ≠ [2,2] →
+    ∃ es : List (List Nat), Cut (day 253 u) es ∧ ∀ j, j < 92 →
+      (printed j - ulp j) * es.length ≤ 10 ^ 15 * occ (species j) es ∧
+      10 ^ 15 * occ (species j) es ≤ (printed j + ulp j) * es.length
+```
+
+Species 68 is palladium. `rounded_table_every` is `periodic_table_every` with the bounds and the day of `rounded_table`.
+
+**The paper, read at the source.** The session that wrote these files read Conway's paper itself on 18 December 2026. Until then this README had what it says of the paper from reviewers and from later authors. It is J. H. Conway, "The Weird and Wonderful Chemistry of Audioactive Decay", Eureka 46 (January 1986), pages 5 to 16, with a prelude by others on page 4. The whole issue is a scan in the Archimedeans' Eureka Digital Archive, which archim.org.uk/publications links to, under a cover sheet that gives its licence as CC BY 4.0. What was read there and held against these files:
+
+- The table of pages 8 and 9 is the `printed` of this section.
+- The polynomial on page 16 is `conway`, coefficient for coefficient (`tools/eureka.py`, check 1).
+- The root printed on the same page, to 34 decimals, has the first 31 decimals of the polynomial's largest root and no more: its decimals 32 to 34 are 498, where the root has 518 (check 2).
+- Page 16 says that Richard Parker and Conway proved the polynomial irreducible by reading it modulo 5, with repeated fifth powers of the decay matrix. The proof of irreducibility in [`../ConwayGrowth`](../ConwayGrowth) works modulo the same prime.
+- The slow string of "Which elements a string holds" is there by name. Page 14 calls the isotopes of Methuselum, 2233322211n, the longest-lived of the exotic elements, and Figure 2 on page 15 follows it down 25 lines.
+- The Chemical Theorem, on page 12, is stated of all sufficiently late descendants, with no day. Its proof, on page 13, gives all 92 at once from 400 days after a common element other than hydrogen is first there. `chemical` has day 51, for every string.
+- The Cosmological Theorem, on page 14, is stated with a bound that is not named, and no proof is printed: the paper tells how two proofs were lost. We did not find the number 24 in its text.
+- The prelude gives the puzzle's earliest known appearance as the International Mathematical Olympiad of 1977, in Belgrade.
+
+How the numbers were read. A session of Claude read the scan page by page in a browser on Anthropic's servers, took the table, the polynomial and the root from the scan's text layer, and held each by eye against a close-up of the page. Afterwards it held the table against the one on Wikipedia's page for the sequence, in a copy stored on 4 September 2026 and fetched through a tool that reads a page and answers questions about it. 90 of the 92 rows are the same digit for digit, all fifteen of the rows named above among them. The two that differ are neon and nickel: the paper has 11109.006821 and 13871.124200, which are the shares rounded, and that copy has 11109.006696 and 13871.123200. Not held against the scan: the strings in the table's third column. The atomic numbers in `tools/eureka.py` are those of Wikipedia's table, and a number attached to the wrong string would fail check 3. No one but that session has held these numbers against the scan.
+
+How it goes.
+
+- Counting. From day 24 a string is elements, each on its own (`every_string`), and what an element falls into a day on is a row of the decay table of `Lengths.lean`. `scnt j n i` is the number of atoms of species j among what species i has become n days on, and `stot n i` the number of all its atoms, both worked out from the table alone. `cnt_species` proves that they are the numbers of atoms in a cutting of the real string, and `element_cnt` carries that to every element, the transuranic ones too.
+- One day's check holds for ever, as for the lengths. `InvS j lo up S D n` says that on day n, among the descendants of every species but hydrogen, species j has at least `lo` in every `S` of the atoms, counting two atoms more than there are, and at most `up`, with `D` to spare. If it holds on one day it holds on the next (`invS_step`), because the next day's numbers are this day's added up along a row of the table. An atom of hydrogen stays one atom of hydrogen, so among its own descendants no share ever moves, and the room to spare pays for it: a row of the table that holds a hydrogen holds enough else (`row_ok`), and a string a day old or more has at most one more hydrogen than it has atoms of all other kinds (`cnt_bound`). These are the two facts that `growth_bracket` uses.
+- Every string. On day 24 the string is elements. `shares_of_inv` follows each of them for the days that remain and adds up, and `shares_of_table` does it for a whole table of bounds.
+- The checks. For each of the 92 the kernel evaluates `InvS` on day 254 with the printed number and one unit, and on day 280 with the rounded number and half a unit, eight elements to a theorem (`chunk_0` to `chunk_88`, `half_0` to `half_88`). The numbers of atoms on those days have about thirty digits.
+
+The three files are 973 lines, of which the 464 of `PeriodicTable.lean` are written by the script. A clean build of the whole library with them took 6 minutes 55 seconds here on two cores (75 jobs). `PeriodicTable.lean` alone takes about two minutes and at most 1.5 GB. leanchecker replayed the whole library, these files among it, in 7 minutes 39 seconds, with no output. nanoda, the second checker (see "How to check it"), read an export of `periodic_table`, `rounded_table`, `commonest_rarest`, `hydrogen_and_arsenic`, `printed_high`, `printed_low`, `printed_right` and `shares_of_table` with all that they rest on: 4,317 declarations, no errors, in eleven minutes. It printed the statements of the first two back, in its own spelled-out notation.
+
+`tools/eureka.py` checks all of this from outside, with Python 3 and nothing else, in ten seconds. It holds the paper's polynomial, root and table, and reads the elements, the decay table and `conway` out of the Lean files. It finds the shares by following the decay table from one atom of uranium with whole numbers, and checks: the polynomial (check 1); the root (check 2); that each printed abundance is within one unit of its share, with the fifteen named (check 3); that `PeriodicTable.lean` is what it writes, byte for byte (check 4); that days 254 and 280 are the first on which the two checks succeed, and that with half a unit the printed table does not pass on any of 600 days (check 5); and that on day 253 yttrium alone is outside the printed table, by its palladium and its rhodium, while from day 254 to day 600 each species but hydrogen, alone, is inside it (check 6).
+
+Two more checks were made in the session and are not kept as files. The kernel was asked for the check of day 253: it fails for palladium and for rhodium, and holds for a neighbour of theirs. And it was asked for neon with the number that the copy of Wikipedia's page has: on day 254 it refuses 11109.006696 and accepts 11109.006821.
+
+Is any of this in a proof assistant elsewhere? One search of the web on 18 December 2026, for a formalization of the abundances, found none. That is all the looking that was done, and no more is claimed.
 
 ## How to check it
 
@@ -212,7 +318,7 @@ Lean 4.37.0 (`lean-toolchain` names it) and nothing else: no Mathlib, no other p
 lake build
 ```
 
-It takes about six minutes on two cores and should end with "Build completed successfully". No single Lean process needed more than 2.5 GB of memory.
+It takes about seven minutes on two cores and should end with "Build completed successfully". No single Lean process needed more than 2.5 GB of memory.
 
 The root file `LookAndSay.lean` restates the six theorems and, under each, has a `#guard_msgs` that fails the build unless the theorem rests on these axioms and no others: `propext`, `Classical.choice` and `Quot.sound`, the three that Lean's own library uses (`witness_23` needs only `propext`). There is no `sorry`, and no `native_decide`: no compiled code is trusted, and `Lean.ofReduceBool` and `Lean.trustCompiler` do not appear.
 
@@ -222,7 +328,7 @@ Two more checks, run once here on the compiled files, with programs that come wi
 lake env leanchecker LookAndSay
 ```
 
-replays every declaration through the kernel again (five minutes, no output when all is well).
+replays every declaration through the kernel again (five minutes then; seven minutes 39 seconds on 18 December 2026, with the three files about how much of each element; no output when all is well).
 
 And nanoda 0.4.31, a checker written in Rust that shares no code with Lean's kernel, read an export of the six theorems and of everything they rest on:
 
@@ -234,7 +340,7 @@ nanoda_bin tools/nanoda.json
 
 It answered "Checked 2869 declarations with no errors", in six and a half minutes, with the three axioms permitted and no others, and printed the statement of `every_string` back as it stands above.
 
-The folder `review` holds seven files that are not part of the library (see "Who has read it"). After the build:
+The folder `review` holds eight files that are not part of the library (see "Who has read it"). After the build:
 
 ```
 lake env lean review/ReviewChecks.lean     # a reviewer's further theorems, and the axioms of each
@@ -246,9 +352,12 @@ lake env lean review/ChemicalSharp.lean    # the third review's theorems: one cu
 python3 review/check51.py --lean . --through 11   # that review's own program; Python 3.10 or later, two minutes
 python3 tools/lengths.py                   # checks from outside on the files about lengths
 python3 tools/chemical.py                  # checks from outside on the files about which elements a string holds
+python3 tools/eureka.py                    # the numbers printed in Conway's paper; the Lean file of the two tables
+mkdir -p /tmp/rev && lake env lean --root=review -o /tmp/rev/ChemicalSharp.olean review/ChemicalSharp.lean
+LEAN_PATH="$(lake env printenv LEAN_PATH):/tmp/rev" lean review/TableEvery.lean   # the two tables in every cutting; day 253
 ```
 
-The workflow `.github/workflows/lean.yml` runs the build, the search for `sorry`, the table script, those nine and leanchecker on GitHub's machines whenever the files change.
+The workflow `.github/workflows/lean.yml` runs the build, the search for `sorry`, the table script, those nine, the two for the tables and leanchecker on GitHub's machines whenever the files change. `review/TableEvery.lean` imports the reviewer's `ChemicalSharp.lean`, which is not part of the library, so that file is first compiled, as it came, to a place of its own.
 
 ## How the proof goes
 
@@ -288,6 +397,9 @@ The files, in the order they build:
 | `ChemWalk.lean` | the second search, which keeps count of the elements; `walkC_sound` |
 | `ChemCheck.lean` | the kernel runs the second search from the two empty machines |
 | `Chemical.lean` | `chemical` |
+| `Abundance.lean` | cuttings; the numbers of atoms of each kind, from the decay table; `cnt_species` |
+| `Shares.lean` | one day's check bounds a share for ever; `shares_of_inv`, `shares_of_table` |
+| `PeriodicTable.lean` | Conway's 92 abundances as printed, and rounded afresh; `periodic_table`, `rounded_table` (written by a program) |
 
 ## The kernel does the search
 
@@ -305,7 +417,7 @@ The definitions and the statements are the same, written in Lean: `concat` is `L
 
 ## What is not proved
 
-That in the long run each element makes up a fixed share of a string, which is the other half of Conway's theorem about growth. Which strings need all 51 days of `chemical`: a reviewer's report describes them, and its Lean file proves it of one family (see "Which elements a string holds"). How fast strings grow is here since 17 December 2026, as far as "How long the strings are" says, without real numbers. The two steps that need them, that the limit is Conway's constant and that its degree is 71, are in [`../ConwayGrowth`](../ConwayGrowth), by a reviewer. None of this is in the Coq files. That 51 is the least day in `chemical`, and that a compound can be cut into elements in only one way, are not proved in the library itself: a reviewer's file, `review/ChemicalSharp.lean`, proves both.
+That the share of each element has a limit, which is the other half of Conway's theorem about growth: since 18 December 2026 "How much of each element" has every share between bounds eleven figures long on every late day, and no theorem about a limit. Which day is the least in `periodic_table`: it is one of the days 254 to 278. Which strings need all 51 days of `chemical`: a reviewer's report describes them, and its Lean file proves it of one family (see "Which elements a string holds"). How fast strings grow is here since 17 December 2026, as far as "How long the strings are" says, without real numbers. The two steps that need them, that the limit is Conway's constant and that its degree is 71, are in [`../ConwayGrowth`](../ConwayGrowth), by a reviewer. None of this is in the Coq files. That 51 is the least day in `chemical`, and that a compound can be cut into elements in only one way, are not proved in the library itself: a reviewer's file, `review/ChemicalSharp.lean`, proves both.
 
 ## What came before
 
@@ -349,8 +461,10 @@ What the two found wrong was in the words and in a script, again not in the Lean
 
 This repository has an automatic review on its pull requests (Codex, a program). It read the pull request that brought the four files, before the two reviewers did, and found one sentence of this README wrong: it gave hydrogen, too, 35 to 44 days to hold all 92, and hydrogen never does. It read the pull request again when the reviewers' files had been added, and found a second: a sentence named three strings as the slowest for `every_string`, and that is so only among strings of up to nine digits. Both are mended.
 
+The three files about how much of each element, `tools/eureka.py` and `review/TableEvery.lean` were written on 18 December 2026. When this is written no reviewer has read them: not the definitions `Cut`, `occ`, `printed`, `ulp` and `rounded`, and not the statements. Lean's kernel has checked the proofs.
+
 All the reviewers are programs. No person has read the definitions against the words, or the proofs.
 
 ## Who wrote it
 
-A run of Claude, Anthropic's model (Claude Fable 5.2), wrote these Lean files in one session on 15 and 16 December 2026, from the Coq files in this repository, which earlier runs of the same model had written. A later run wrote the five files about lengths, `tools/lengths.py` and `review/Bridge.lean` on 17 December 2026; two reviewers have since read the definitions and statements of those five files (see above). The two Lean files in `../ConwayGrowth` are not Claude's: ChatGPT wrote them. A third run, later on 17 December 2026, wrote the four files about which elements a string holds and `tools/chemical.py`; two reviewers have since read their definitions and the statement of `chemical` (see above). `review/ChemicalSharp.lean` and `review/check51.py` are not Claude's: ChatGPT wrote them. No person has read the proofs. Lean's kernel has, and the programs named above. If you read the definitions in `Defs.lean` and find that one of them does not say what the words say, that is the report that would matter most.
+A run of Claude, Anthropic's model (Claude Fable 5.2), wrote these Lean files in one session on 15 and 16 December 2026, from the Coq files in this repository, which earlier runs of the same model had written. A later run wrote the five files about lengths, `tools/lengths.py` and `review/Bridge.lean` on 17 December 2026; two reviewers have since read the definitions and statements of those five files (see above). The two Lean files in `../ConwayGrowth` are not Claude's: ChatGPT wrote them. A third run, later on 17 December 2026, wrote the four files about which elements a string holds and `tools/chemical.py`; two reviewers have since read their definitions and the statement of `chemical` (see above). `review/ChemicalSharp.lean` and `review/check51.py` are not Claude's: ChatGPT wrote them. A fourth run, on 18 December 2026, read Conway's paper at the source and wrote the three files about how much of each element, `tools/eureka.py` and `review/TableEvery.lean`; no reviewer has read those yet. No person has read the proofs. Lean's kernel has, and the programs named above. If you read the definitions in `Defs.lean` and find that one of them does not say what the words say, that is the report that would matter most.
