@@ -1,0 +1,6 @@
+3722 states, 26224 edges, 503 output blocks
+Coordinate 0 requires -87 at the start
+Coordinate 1 requires -71 at the start
+Coordinate 2 requires -13491 at the start
+WordData.lean reproduced byte for byte
+StateData.lean reproduced byte for byte

@@ -1,0 +1,15 @@
+name = "EarliestDays"
+version = "1.0.0"
+defaultTargets = ["EarliestDays"]
+
+[[require]]
+name = "LookAndSay"
+path = "../lean"
+
+[[lean_lib]]
+name = "ChemicalSharp"
+srcDir = "../lean/review"
+
+[[lean_lib]]
+name = "EarliestDays"
+roots = ["CertDefs", "CertGraph", "CertInput", "CertLift", "CertWords", "CertScore", "CheckEdges", "CheckNumbers", "WordData", "StateData", "Boundary", "Sharp", "Strict", "Audit"]

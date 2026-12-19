@@ -1,0 +1,25 @@
+Source match: 94 words and rows, 92 table entries, units, indices and symbols.
+Printed high Pa Th Xe Te Cd Pd Cl Al Mg Be He
+Printed low Pb Au Pt Rh
+Residual bounds (fraction of all atoms): 32572 / 10^15 and 36509 / (2*10^15)
+U day 480: minimum midpoint gap 0.011121359353 unit, Te.
+U day 540: minimum midpoint gap 0.011121359353 unit, Te.
+Y day 304: Te midpoint gap 0.010963182767 unit.
+InvS day 254, radius 1/1: all 93 x 92 entries passed.
+InvS day 280, radius 1/2: all 93 x 92 entries passed.
+InvS day 280, radius 999/2000: all 93 x 92 entries passed.
+InvS day 309, both narrower intervals: all 93 x 92 entries passed.
+1112133, day 253: Pd 59704183356125953569547231/106792846687943782471970744709, signed error -1.014057981296 units.
+1112133, day 253: Rh 45800264222895364920580107/106792846687943782471970744709, signed error +1.053295827471 units.
+3, day 279: Rb 3230637984285559104090893496/41061516314731274516092165598930, signed error +0.503072890547 units.
+2212212212233312, day 258: Rh 231558607286693950260634332/539927078300759561182694608897, signed error +1.002978042148 units.
+11211322112, day 284: Rb 19094348967737497754604603826/242689810951175188973198096901174, signed error +0.500816500867 units.
+Run graph: 3722 nonterminal vertices, 26224 edges, 503 day-nine blocks.
+All possible block boundaries verified, including across empty labels.
+Day 259: 184 strict bounds, 4,825,216 edge inequalities passed.
+Day 285: 184 strict bounds, 4,825,216 edge inequalities passed.
+Pair graph: 10329 nonterminal vertices, 174312 edges, 503 day-nine blocks.
+All possible block boundaries verified, including across empty labels.
+Day 259: 184 strict bounds, 32,073,408 edge inequalities passed.
+Day 285: 184 strict bounds, 32,073,408 edge inequalities passed.
+All checks passed.

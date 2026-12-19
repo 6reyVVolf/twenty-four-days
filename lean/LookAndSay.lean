@@ -2,7 +2,7 @@
 # Conway's Cosmological Theorem for the look-and-say rule
 
 The statements, gathered in one place. `LookAndSay/Defs.lean` has every definition
-that the first six use; the two later sections say where theirs are.
+that the first six use; the three later sections say where theirs are.
 
 Each `#guard_msgs` below makes the build fail unless the theorem under it rests on
 the axioms named there and no others: Lean's three standard axioms, or fewer. In particular no compiled code is
@@ -14,6 +14,7 @@ import LookAndSay.Examples
 import LookAndSay.Constant
 import LookAndSay.Limit
 import LookAndSay.Chemical
+import LookAndSay.PeriodicTable
 
 open LookAndSay
 
@@ -140,3 +141,100 @@ example (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 51 �
 /-- info: 'LookAndSay.chemical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms chemical
+
+/-!
+# How much of each element
+
+`Cut s es` says that the list `es` is a cutting of the string `s` into elements, and
+`occ a es` is how often the string `a` stands in the list `es`; both are defined in
+`LookAndSay/Abundance.lean`. `species j`, for `j` below 92, is entry `j` of `elems`.
+`printed j` is the abundance that Conway's paper of 1986 prints for that element, in
+atoms per 10¹⁵ where the paper has atoms per million, and `ulp j` is one unit of its
+last printed place on the same scale. `rounded j` is the share itself, rounded to that
+place. The three lists are in `LookAndSay/PeriodicTable.lean`, which `tools/eureka.py`
+writes.
+-/
+
+/-- What `Cut` says, word for word. -/
+example (s : List Nat) (es : List (List Nat)) : Cut s es ↔
+    (s = es.flatten ∧ (∀ e ∈ es, Element e) ∧ ∀ n, day n s = (es.map (day n)).flatten) :=
+  Iff.rfl
+
+/-- A string is a compound of elements exactly when it has a cutting. -/
+example (s : List Nat) : CompoundE s ↔ ∃ es, Cut s es := Iff.rfl
+
+/-- What `occ` counts: hydrogen stands twice in this list. -/
+example : occ [2,2] [[2,2], [1,2], [2,2]] = 2 := by decide
+
+/-- Three lines of the table. Entry 0 is uranium, printed 102.56285249; entry 3 is
+hydrogen, printed 91790.383216; entry 80 is arsenic, printed 27.246216076. -/
+example : species 0 = [3] ∧ printed 0 = 102562852490 ∧ ulp 0 = 10 ∧
+    species 3 = [2,2] ∧ printed 3 = 91790383216000 ∧ ulp 3 = 1000 ∧
+    species 80 = arsenic ∧ printed 80 = 27246216076 ∧ ulp 80 = 1 := by decide +kernel
+
+/-- Conway's Periodic Table, as printed. Take any finite string of natural numbers but
+the empty one and 22, and any day from 278 on. That day's string has a cutting into
+elements in which each of the 92 common elements has the share of the atoms that the
+paper prints for it, to within one unit of the last printed place. -/
+example (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 278 ≤ n) :
+    ∃ es : List (List Nat), Cut (day n u) es ∧ ∀ j, j < 92 →
+      (printed j - ulp j) * es.length ≤ 10 ^ 15 * occ (species j) es ∧
+      10 ^ 15 * occ (species j) es ≤ (printed j + ulp j) * es.length :=
+  periodic_table u hu h22 n hn
+
+/-- On those days, in that cutting, none of the 92 has more atoms than hydrogen and none
+has fewer than arsenic. -/
+example (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 278 ≤ n) :
+    ∃ es : List (List Nat), Cut (day n u) es ∧ ∀ j, j < 92 →
+      occ (species j) es ≤ occ [2,2] es ∧ occ arsenic es ≤ occ (species j) es :=
+  commonest_rarest u hu h22 n hn
+
+/-- And hydrogen is between 91790 and 91791 in a million of that cutting's atoms, taken
+all together, and arsenic between 27 and 28. -/
+example (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 278 ≤ n) :
+    ∃ es : List (List Nat), Cut (day n u) es ∧
+      91790 * es.length ≤ 1000000 * occ [2,2] es ∧ 1000000 * occ [2,2] es ≤ 91791 * es.length ∧
+      27 * es.length ≤ 1000000 * occ arsenic es ∧ 1000000 * occ arsenic es ≤ 28 * es.length :=
+  hydrogen_and_arsenic u hu h22 n hn
+
+/-- The table rounded afresh. From day 304 on, in a cutting of the same strings, each
+of the 92 has a share of the atoms within half a unit of the last printed place of
+`rounded j` atoms in 10¹⁵. -/
+example (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2,2]) (n : Nat) (hn : 304 ≤ n) :
+    ∃ es : List (List Nat), Cut (day n u) es ∧ ∀ j, j < 92 →
+      (2 * rounded j - ulp j) * es.length ≤ 2 * 10 ^ 15 * occ (species j) es ∧
+      2 * 10 ^ 15 * occ (species j) es ≤ (2 * rounded j + ulp j) * es.length :=
+  rounded_table u hu h22 n hn
+
+/-- Where the two tables differ: for eleven species the printed number is one unit of
+its last place above the rounded one, for four it is one unit below, and for the other
+77 the two are the same. Species 56 is tellurium: printed 2743.3629718, rounded
+2743.3629717. -/
+example :
+    (List.range 92).filter (fun j => Nat.beq (rounded j + ulp j) (printed j))
+      = [2, 7, 17, 40, 45, 46, 56, 58, 68, 86, 90] ∧
+    (List.range 92).filter (fun j => Nat.beq (rounded j) (printed j + ulp j))
+      = [36, 70, 78, 79] ∧
+    ((List.range 92).filter (fun j => Nat.beq (rounded j) (printed j))).length = 77 ∧
+    printed 56 = 2743362971800 ∧ rounded 56 = 2743362971700 ∧ ulp 56 = 100 :=
+  ⟨printed_high, printed_low, printed_right, by decide +kernel⟩
+
+/-- info: 'LookAndSay.periodic_table' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms periodic_table
+
+/-- info: 'LookAndSay.commonest_rarest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms commonest_rarest
+
+/-- info: 'LookAndSay.hydrogen_and_arsenic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms hydrogen_and_arsenic
+
+/-- info: 'LookAndSay.rounded_table' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms rounded_table
+
+/-- info: 'LookAndSay.shares_of_table' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms shares_of_table

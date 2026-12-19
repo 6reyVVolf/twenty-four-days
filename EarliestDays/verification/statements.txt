@@ -1,0 +1,45 @@
+SharpDays.exact_days (d : Nat) :
+  ((∀ (u : List Nat),
+        u ≠ [] →
+          u ≠ [2, 2] →
+            ∃ es,
+              LookAndSay.Cut (LookAndSay.day d u) es ∧
+                ∀ (j : Nat),
+                  j < 92 →
+                    (LookAndSay.printed j - LookAndSay.ulp j) * es.length ≤
+                        10 ^ 15 * LookAndSay.occ (LookAndSay.species j) es ∧
+                      10 ^ 15 * LookAndSay.occ (LookAndSay.species j) es ≤
+                        (LookAndSay.printed j + LookAndSay.ulp j) * es.length) ↔
+      259 ≤ d) ∧
+    ((∀ (u : List Nat),
+        u ≠ [] →
+          u ≠ [2, 2] →
+            ∃ es,
+              LookAndSay.Cut (LookAndSay.day d u) es ∧
+                ∀ (j : Nat),
+                  j < 92 →
+                    (2 * LookAndSay.rounded j - LookAndSay.ulp j) * es.length ≤
+                        2 * 10 ^ 15 * LookAndSay.occ (LookAndSay.species j) es ∧
+                      2 * 10 ^ 15 * LookAndSay.occ (LookAndSay.species j) es ≤
+                        (2 * LookAndSay.rounded j + LookAndSay.ulp j) * es.length) ↔
+      285 ≤ d)
+SharpDays.earliest (d : Nat) :
+  ((∀ (n : Nat), d ≤ n → PrintedAt n) ↔ 259 ≤ d) ∧ ((∀ (n : Nat), d ≤ n → RoundedAt n) ↔ 285 ≤ d)
+SharpDays.boundaries : ¬PrintedAt 258 ∧ PrintedAt 259 ∧ ¬RoundedAt 284 ∧ RoundedAt 285
+SharpDays.printed_every (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2, 2]) (n : Nat) (hn : 259 ≤ n) (es : List (List Nat))
+  (h : LookAndSay.Cut (LookAndSay.day n u) es) (j : Nat) (hj : j < 92) :
+  (LookAndSay.printed j - LookAndSay.ulp j) * es.length < 10 ^ 15 * LookAndSay.occ (LookAndSay.species j) es ∧
+    10 ^ 15 * LookAndSay.occ (LookAndSay.species j) es < (LookAndSay.printed j + LookAndSay.ulp j) * es.length
+SharpDays.rounded_every (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2, 2]) (n : Nat) (hn : 285 ≤ n) (es : List (List Nat))
+  (h : LookAndSay.Cut (LookAndSay.day n u) es) (j : Nat) (hj : j < 92) :
+  (2 * LookAndSay.rounded j - LookAndSay.ulp j) * es.length < 2 * 10 ^ 15 * LookAndSay.occ (LookAndSay.species j) es ∧
+    2 * 10 ^ 15 * LookAndSay.occ (LookAndSay.species j) es < (2 * LookAndSay.rounded j + LookAndSay.ulp j) * es.length
+SharpDays.fifteen_every (u : List Nat) (hu : u ≠ []) (h22 : u ≠ [2, 2]) (n : Nat) (hn : 285 ≤ n) (es : List (List Nat))
+  (h : LookAndSay.Cut (LookAndSay.day n u) es) :
+  List.filter (misses es) (List.range 92) = [2, 7, 17, 36, 40, 45, 46, 56, 58, 68, 70, 78, 79, 86, 90]
+'SharpDays.exact_days' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpDays.earliest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpDays.boundaries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpDays.printed_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpDays.rounded_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpDays.fifteen_every' depends on axioms: [propext, Classical.choice, Quot.sound]

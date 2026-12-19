@@ -1,0 +1,54 @@
+name: earliest
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  earliest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Lean 4.37.0 from its release page (the version that EarliestDays/lean-toolchain names)
+        run: |
+          grep -q 'v4.37.0' EarliestDays/lean-toolchain
+          sudo apt-get update -qq && sudo apt-get install -y -qq zstd
+          curl -sSfL -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.37.0/lean-4.37.0-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.37.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Lean's version
+        run: lean --version && lake --version
+      - name: The reviewer's files are as they came (the sums in its own list, for every file of it that is here)
+        working-directory: EarliestDays
+        shell: bash
+        run: |
+          grep -vE '  (upstream/|README\.md$|lakefile\.toml$|lake-manifest\.json$)' SHA256SUMS > "$RUNNER_TEMP/sums"
+          test "$(wc -l < "$RUNNER_TEMP/sums")" = 24
+          sha256sum -c "$RUNNER_TEMP/sums"
+      - name: No sorry, no native_decide, no axiom, and nothing that runs code while Lean reads them
+        working-directory: EarliestDays
+        shell: bash
+        run: |
+          ! grep -nE '\bsorry\b|native_decide|ofReduceBool|implemented_by|@\[extern|^\s*axiom\b|#eval|run_cmd|\binitialize\b|\bunsafe\b|^import Lean' *.lean
+      - name: Build. Lean compiles the library in ../lean, the third review's file in ../lean/review, and then the proof. Six guards in Audit.lean fail the build if a result rests on more than the three standard axioms
+        working-directory: EarliestDays
+        run: lake build
+      - name: The six statements and their axioms are what the reviewer's record says
+        working-directory: EarliestDays
+        shell: bash
+        run: |
+          out=$(lake env lean Inspect.lean)
+          echo "$out"
+          ! grep -qE 'error|warning|sorryAx|ofReduceBool|trustCompiler' <<< "$out"
+          diff <(echo "$out") verification/statements.txt
+      - name: Replay the proof's declarations through the kernel again (about six minutes)
+        working-directory: EarliestDays
+        run: |
+          lake env leanchecker CertDefs WordData StateData CheckEdges CheckNumbers CertInput CertWords CertScore
+          lake env leanchecker ChemicalSharp Boundary CertGraph CertLift Sharp Strict Audit
+      - name: The reviewer's generator writes the two data files again, byte for byte (it reads the library from a folder upstream, which here is a link to ../lean)
+        working-directory: EarliestDays
+        shell: bash
+        run: |
+          ln -s ../lean upstream
+          python3 -I regenerate.py
+          rm upstream

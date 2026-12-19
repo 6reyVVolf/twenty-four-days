@@ -1,0 +1,21 @@
+1. The polynomial printed on page 16 is `conway`: 69 terms, and 72 coefficients agree.
+2. The root printed on page 16, 1.3035772690342963912570991121525498, has the first 31 decimals of the largest root.
+   Its decimals 32 to 34 are 498; the root, cut off there, has 518.
+3. All 92 abundances of pages 8 and 9 are within one unit of the last printed place
+   (the furthest, rhodium, by 0.82 of a unit). 77 are the share rounded; 11 are one unit above that
+   (Pa, Th, Xe, Te, Cd, Pd, Cl, Al, Mg, Be, He) and 4 one below (Pb, Au, Pt, Rh).
+   The printed column adds up to 1000000.000003043.
+   The numbering is the chain of the table from the string 3. Uranium and strontium have one
+   share and one printed number; no other two of the 92 do.
+4. LookAndSay/PeriodicTable.lean is what this script writes: the 92 printed numbers, times 10^9,
+   in the order of `elems`, the units of their last places, and the 92 shares rounded afresh.
+5. Day 254 is the first on which the check behind `periodic_table` succeeds; the theorem is
+   for 24 days later. With half a unit in place of one unit it does not succeed in 600 days.
+   For the table rounded afresh, with half a unit, day 280 is the first, and `rounded_table`
+   is for 24 days later. No share is nearer than 0.011 of a unit to the middle between two
+   neighbours of its last place; the nearest is tellurium.
+6. On day 253 yttrium, 1112133, has too little palladium and too much rhodium for the table,
+   each by a little over one unit; it is 106792846687943782471970744709 atoms then.
+   From day 254 to day 600 each species but hydrogen, alone, is inside the table. The string 3
+   is outside it last on day 252.
+All checks passed.

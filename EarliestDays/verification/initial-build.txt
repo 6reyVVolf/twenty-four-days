@@ -1,0 +1,75 @@
+info: EarliestDays: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [5/107] Built LookAndSay.Defs (493ms)
+✔ [7/107] Built LookAndSay.Basic (274ms)
+✔ [9/107] Built LookAndSay.Tables (990ms)
+✔ [11/107] Built LookAndSay.Split (387ms)
+✔ [13/107] Built LookAndSay.Machine (256ms)
+✔ [15/107] Built LookAndSay.Grammar (457ms)
+✔ [17/107] Built LookAndSay.Fast (399ms)
+✔ [19/107] Built LookAndSay.Small (287ms)
+✔ [21/107] Built LookAndSay.Pieces (456ms)
+✔ [23/107] Built LookAndSay.Elements (2.2s)
+✔ [25/107] Built LookAndSay.Search (409ms)
+✔ [27/107] Built LookAndSay.CheckDefs (186ms)
+✔ [29/107] Built LookAndSay.CheckG (36s)
+✔ [30/107] Built LookAndSay.CheckS (51s)
+✔ [31/107] Built LookAndSay.CheckB (108s)
+✔ [33/107] Built LookAndSay.CheckC (120s)
+✔ [37/107] Built LookAndSay.CheckD (107s)
+✔ [39/107] Built LookAndSay.CheckA (111s)
+✔ [41/107] Built LookAndSay.CheckAll (276ms)
+✔ [43/107] Built LookAndSay.Main (362ms)
+✔ [45/107] Built LookAndSay.Lengths (1.5s)
+✔ [47/107] Built LookAndSay.Growth (765ms)
+✔ [49/107] Built LookAndSay.Least (2.3s)
+✔ [50/107] Built LookAndSay.Species (1.3s)
+✔ [53/107] Built LookAndSay.Polynomial (3.3s)
+✔ [54/107] Built LookAndSay.Abundance (274ms)
+✔ [57/107] Built LookAndSay.ChemWalk (437ms)
+✔ [59/107] Built LookAndSay.Limit (3.3s)
+✔ [60/107] Built LookAndSay.Shares (2.5s)
+✔ [62/107] Built LookAndSay.Atoms (4.8s)
+✔ [65/107] Built LookAndSay.Constant (10s)
+✔ [66/107] Built LookAndSay.Examples (4.6s)
+✔ [69/107] Built LookAndSay.ChemCheck (108s)
+✔ [71/107] Built LookAndSay.Chemical (322ms)
+✔ [73/107] Built LookAndSay.PeriodicTable (125s)
+✔ [75/107] Built CertDefs (305ms)
+✔ [77/107] Built LookAndSay (365ms)
+✔ [78/107] Built CertWords (319ms)
+✔ [79/107] Built CertInput (572ms)
+✔ [83/107] Built WordData (2.1s)
+✔ [84/107] Built CertScore (351ms)
+✔ [87/107] Built ChemicalSharp (2.6s)
+✔ [88/107] Built CertGraph (258ms)
+✔ [91/107] Built StateData (5.7s)
+✔ [92/107] Built CertLift (278ms)
+ℹ [95/107] Built Boundary (3.3s)
+info: Boundary.lean:109:0: 'TableReview.near_midpoint_304' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Boundary.lean:111:0: 'TableReview.not_on_258' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Boundary.lean:112:0: 'TableReview.not_on_284' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Boundary.lean:113:0: 'TableReview.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [97/107] Built CheckNumbers (115s)
+✔ [99/107] Built CheckEdges (267s)
+ℹ [101/107] Built Sharp (246ms)
+info: Sharp.lean:105:0: 'SharpDays.printed_259' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Sharp.lean:106:0: 'SharpDays.rounded_285' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Sharp.lean:107:0: 'SharpDays.printed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Sharp.lean:108:0: 'SharpDays.rounded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Sharp.lean:109:0: 'SharpDays.earliest' depends on axioms: [propext, Classical.choice, Quot.sound]
+✖ [103/107] Building Strict (1.2s)
+trace: .> LEAN_PATH=<workspace>/deliver/Earliest-Days/.lake/build/lib/lean <workspace>/lean-4.37.0-linux/bin/lean <workspace>/deliver/Earliest-Days/Strict.lean -o <workspace>/deliver/Earliest-Days/.lake/build/lib/lean/Strict.olean -i <workspace>/deliver/Earliest-Days/.lake/build/lib/lean/Strict.ilean -c <workspace>/deliver/Earliest-Days/.lake/build/ir/Strict.c --setup <workspace>/deliver/Earliest-Days/.lake/build/ir/Strict.setup.json --json
+info: Strict.lean:124:0: 'SharpDays.printed_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Strict.lean:125:0: 'SharpDays.rounded_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Strict.lean:126:0: 'SharpDays.fifteen_every' depends on axioms: [propext, Classical.choice, Quot.sound]
+error: module source file:
+   <workspace>/deliver/Earliest-Days/Strict.lean
+changed since build began; rerun the build
+Some required targets logged failures:
+- Strict
+error: build failed
+
+real	10m34.760s
+user	19m33.382s
+sys	0m54.150s

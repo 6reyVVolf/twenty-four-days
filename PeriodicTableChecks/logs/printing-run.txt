@@ -1,0 +1,6 @@
+All 92 abundances, symbols and atomic numbers match, including trailing zeros.
+Third-column discrepancies (number, symbol, Eureka 65, verified):
+72 Hf 11132.Pa.H.Ce.W 11132.Pa.H.Ca.W
+64 Gd Ho.1321133112 Ho.13221133112
+34 Se 13111321222113222112 13211321222113222112
+31 Ga Ho.13221133122211331 Ho.13221133122211332
